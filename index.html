@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delandtech | ERP Master Data Migration Assistant</title>
+<meta name="description" content="A Windows desktop app that moves AX 2012 R3 data into Dynamics 365 Finance & Operations in import order. It reads AX only and never deletes. An optional Claude assistant runs on your own Claude account, in Microsoft Foundry or through the Anthropic API.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Delandtech ERP Master Data Migration Assistant">
+<meta property="og:description" content="Move AX 2012 R3 data into Dynamics 365 Finance & Operations, in import order, with safety rules built into the code.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css?v=5">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#included">Features</a>
+      <a href="#wms">WMS add-on</a>
+      <a href="#safety">Safety</a>
+      <a href="#claude">Claude</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="#contact">Book a demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="badge"><b>New</b> AX 2012 R3 &rarr; Dynamics 365 Finance &amp; Operations</span>
+      <h1>Your AX 2012 data, moved into Dynamics&nbsp;365 <em>in the right order.</em></h1>
+      <p class="lead">A Windows desktop app for the consultants and IT teams who run AX to D365 migrations. Extract master data from AX, shape it for D365 data entities and load it into import projects, with your team deciding when each import runs.</p>
+      <div class="cta">
+        <a class="btn btn-light" href="#contact">Book a demo
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+        <a class="btn btn-outline-light" href="#how">See how it works</a>
+      </div>
+      <ul class="ticks">
+        <li>Reads AX only</li>
+        <li>Never deletes</li>
+        <li>Production only when you allow it</li>
+        <li>Runs on your own PCs</li>
+      </ul>
+    </div>
+
+    <div class="shot" role="img" aria-label="Illustration of the app's Library tab with standard queries in import order, and an import progress card">
+      <div class="window">
+        <div class="win-bar">
+          <span class="title"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/></svg>ERP Master Data Migration Assistant</span>
+          <span class="ctl"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span>
+        </div>
+        <div class="win-tabs"><span>Home</span><span class="on">Library</span><span>Edit query</span><span>Import progress</span><span>Audit log</span></div>
+        <div class="win-body">
+          <div class="win-scroll">
+            <table>
+              <thead><tr><th>Done</th><th>Order</th><th>Standard query</th><th>Last load</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tick" aria-label="Done"></span></td><td class="n">10</td><td>Terms of payment</td><td><span class="pill">Loaded</span></td></tr>
+                <tr><td><span class="tick" aria-label="Done"></span></td><td class="n">40</td><td>Customer groups</td><td><span class="pill">Loaded</span></td></tr>
+                <tr class="sel"><td><span class="tick off"></span></td><td class="n">100</td><td>Customers V3</td><td><span class="pill run">Importing</span></td></tr>
+                <tr><td><span class="tick off"></span></td><td class="n">120</td><td>Customer postal addresses</td><td><span class="pill wait">Not yet</span></td></tr>
+                <tr><td><span class="tick off"></span></td><td class="n">210</td><td>Released products V2</td><td><span class="pill wait">Not yet</span></td></tr>
+                <tr><td><span class="tick off"></span></td><td class="n">320</td><td>BOM lines V3</td><td><span class="pill wait">Not yet</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="win-foot"><span>127 standard queries · your own queries</span><span>Illustration</span></div>
+        </div>
+      </div>
+      <div class="float">
+        <div class="k"><span>Import progress</span><b>Customers V3</b></div>
+        <div class="bar"><i></i></div>
+        <small>Estimated finish from how fast records arrive</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Facts -->
+<section class="facts" aria-label="Key facts">
+  <div class="wrap">
+    <div class="fact"><strong>127</strong><span>ready-made AX 2012 R3 queries, plus an EAM pack</span></div>
+    <div class="fact"><strong>0</strong><span>delete functions in the app</span></div>
+    <div class="fact"><strong>100%</strong><span>of actions in the audit log</span></div>
+    <div class="fact"><strong>5</strong><span>setup guides for your IT teams</span></div>
+  </div>
+</section>
+
+<!-- Why -->
+<section>
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Why Delandtech</span>
+      <h2>Spreadsheets, scripts and luck are not a migration plan</h2>
+      <p class="lead">Most AX to D365 data moves are stitched together from SQL scripts, hand-edited Excel files and import projects created one by one. That holds until someone loads entities in the wrong order or points a test at the wrong environment.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
+        <h3>One plan, in import order</h3>
+        <p>Every entity has its query, its D365 entity, its import project and its prerequisites, listed in the order D365 needs them.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 8.4 8 9 4.8-.6 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Safe to hand to a team</h3>
+        <p>The safety rules are part of the code: AX stays read-only, nothing is deleted, and production stays locked until you unlock it for cut-over.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+        <h3>Ready for the auditors</h3>
+        <p>Every connection test, export, upload and approval goes into an append-only audit log on the PC that ran it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how" class="soft">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Four steps per entity. You press Import.</h2>
+      <p class="lead">The app does the repetitive work, and a person still decides when each import runs.</p>
+    </div>
+    <div class="grid grid-4 steps">
+      <div class="card step reveal"><span class="num">1</span><h3>Pick the next query</h3><p>The Library lists the standard queries in import order, and you tick each one done as it's imported. Copy one to adjust it, or write your own.</p></div>
+      <div class="card step reveal"><span class="num">2</span><h3>Extract from AX</h3><p>Preview, then Run &amp; Export to Excel, right from the Library. Every run is rolled back, and a login that can write gets a warning.</p></div>
+      <div class="card step reveal"><span class="num">3</span><h3>Load into a project</h3><p>The app checks the columns against the D365 entity, fills in the values D365 creates and loads the file into the import project. Select several queries to export and load them in one go.</p></div>
+      <div class="card step reveal"><span class="num">4</span><h3>Import and track</h3><p>Your team presses Import in D365. The app follows the job, estimates the finish time and shows the errors.</p></div>
+    </div>
+
+    <div style="margin-top:56px">
+      <div class="flow" role="img" aria-label="Data flow: AX 2012 R3 SQL Server, read-only, to the app on your PC, to a D365 sandbox import project. Optional: your own Claude account, in Microsoft Foundry or through the Anthropic API. Production D365 is locked until an administrator and the license allow it.">
+        <div class="node reveal">
+          <div class="kicker">Source</div>
+          <h3>AX 2012 R3 SQL Server</h3>
+          <ul><li>Read-only login</li><li>Every query rolled back</li><li>Write access gets a warning</li></ul>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h26m-8-8 8 8-8 8"/></svg></div>
+        <div class="node main reveal">
+          <div class="kicker">On your PC</div>
+          <h3>ERP Master Data Migration Assistant</h3>
+          <ul><li>Library in import order</li><li>Fill rules and Excel export</li><li>Audit log and offline license</li></ul>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h26m-8-8 8 8-8 8"/></svg></div>
+        <div class="node reveal">
+          <div class="kicker">Target</div>
+          <h3>D365 sandbox</h3>
+          <ul><li>Data management import project</li><li>Loaded, not imported</li><li>Your team presses Import</li></ul>
+        </div>
+      </div>
+      <div class="flow-extra">
+        <div class="node optional reveal">
+          <div class="kicker">Optional</div>
+          <h3>Your own Claude account</h3>
+          <p style="color:var(--muted);margin:0;font-size:.92rem">Checks files and explains import errors. It runs in Microsoft Foundry in your Azure tenant, or through the Anthropic API with your own key. Nothing passes through Delandtech.</p>
+        </div>
+        <div class="node guarded reveal">
+          <div class="kicker">Locked until cut-over</div>
+          <h3>Production D365</h3>
+          <p style="color:var(--muted);margin:0;font-size:.92rem">Off by default. It opens only for an environment your administrator marks as production, with a license that includes production loads, and the environment name typed before every upload.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- What's included -->
+<section id="included">
+  <div class="wrap">
+    <div class="split top">
+      <div>
+        <span class="eyebrow">Features</span>
+        <h2>127 ready-made queries, mapped to D365 entities</h2>
+        <p class="lead">From the D365 setup itself (sales tax, units, sites and warehouses, calendars) through master data to open balances at cut-over. Each query was run against an AX 2012 R3 test system and its columns checked against a D365 environment's entity fields. Queries return every relevant record; copy one to add your own filtering. Customers using Dynaway EAM get 64 more.</p>
+        <div class="grid" style="margin-top:32px">
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/><path d="m15 17 2 2 4-4"/></svg></div>
+            <h3>Fill rules</h3>
+            <p>Party numbers, valid-from times and other values that D365 creates are read from the target environment and written into the file before it loads. Contacts whose customer or vendor isn't in D365 yet are left out, so they can't attach to the wrong record.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div>
+            <h3>Excel that survives the trip</h3>
+            <p>Text stays text, long numbers keep every digit, large results continue on new sheets, and earlier exports are never overwritten.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+            <h3>Import progress</h3>
+            <p>Follows Data management jobs for today or the last 3 or 7 days, with record counts, estimated finish times and errors.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg></div>
+            <h3>Columns checked before every load</h3>
+            <p>D365 quietly drops a column it doesn't recognize. Before each load, the app reads the entity's field list from your environment and flags any column D365 would ignore, so a misspelled field never goes unnoticed.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="m15 17 2 2 4-4"/></svg></div>
+            <h3>Export and load in one go</h3>
+            <p>Select several queries and the app exports and loads each one in import order, after a single confirmation, and stops at the first problem. Done ticks for each environment show how far the migration has come.</p>
+          </div>
+        </div>
+      </div>
+      <ol class="order reveal" aria-label="Standard queries by group, in import order">
+        <li class="order-group">127 standard queries, in import order</li>
+        <li><b>001–009</b><span>Reference and payment setup</span><small>9 · countries, states, counties, cities, postal codes, payment schedules, payment days</small></li>
+        <li><b>010–099</b><span>Setup</span><small>45 · terms, methods of payment, cash discounts, sales tax, groups, price and discount groups, units, item model and dimension groups, sites, warehouses, locations, categories, charge codes</small></li>
+        <li><b>100–150</b><span>Customers and vendors</span><small>6 · with postal addresses and contacts</small></li>
+        <li><b>200–260</b><span>Products</span><small>17 · released products, unit conversions, order settings, barcodes, coverage, batches, costing versions, standard costs</small></li>
+        <li><b>300–320</b><span>Bills of materials</span><small>3 · headers, versions, lines</small></li>
+        <li><b>400–499</b><span>Workers, users and calendars</span><small>14 · employees, workers, users, working-time templates, calendars, production units, cost groups and categories</small></li>
+        <li><b>500–565</b><span>Production</span><small>16 · resources, resource groups, operations, routes, route groups, capabilities, costing sheet</small></li>
+        <li><b>600–625</b><span>Trade agreements</span><small>5 · sales and purchase prices, purchase agreements and classifications</small></li>
+        <li><b>700–705</b><span>Warehouse management</span><small>2 · container types, license plates</small></li>
+        <li><b>900–950</b><span>Cut-over</span><small>10 · open AR and AP, on-hand inventory, open sales, purchase and production orders, charge codes</small></li>
+        <li class="order-group">Optional pack</li>
+        <li><b>1001–1064</b><span>Dynaway EAM</span><small>64 · assets, functional locations, maintenance plans, open work orders</small></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Advanced WMS Inventory Loading add-on -->
+<section id="wms" class="addon">
+  <div class="wrap">
+    <div class="split top">
+      <div>
+        <span class="eyebrow">Add-on</span>
+        <h2>Advanced WMS Inventory Loading</h2>
+        <p class="lead">Moving to D365 warehouse management means every location needs a location profile, and every license plate has to land in a location that tracks plates. This add-on plans it for all your sites in one place, then loads it one site at a time.</p>
+        <div class="grid grid-2" style="margin-top:32px">
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg></div>
+            <h3>Your location profiles</h3>
+            <p>Create the D365 location profiles you need, license-plate tracked or not, copying every other setting from a profile already in D365.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M8 21v-6h8v6M8 11h8"/></svg></div>
+            <h3>Every location, every site</h3>
+            <p>Pull all warehouse locations from AX and give each one its new profile, in bulk or one by one. Mark locations to retire and they stay out of every upload file.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11l2 2 4-4"/></svg></div>
+            <h3>License plates checked before D365 does</h3>
+            <p>On-hand inventory comes from a query you can change. Every line whose license plate doesn't fit its location's profile is flagged, along with stock in locations that aren't on the list.</p>
+          </div>
+          <div class="card reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <h3>Move lines, not spreadsheets</h3>
+            <p>Move whole inventory lines to the right location before cut-over and undo any move. AX never changes: only the upload file does, and your moves follow the lines when you pull on-hand again.</p>
+          </div>
+        </div>
+      </div>
+      <ol class="order reveal" aria-label="What the add-on loads, per site">
+        <li class="order-group">Loaded per site, in this order</li>
+        <li><b>1</b><span>Warehouse location profiles</span><small>the profiles the site's locations use, with all their D365 settings</small></li>
+        <li><b>2</b><span>Warehouse locations</span><small>every location the site keeps, with its new profile</small></li>
+        <li><b>3</b><span>Inventory movement journal</span><small>the site's on-hand lines after your moves, into the journal you name</small></li>
+        <li class="order-group">Checked before anything loads</li>
+        <li><b>&#10003;</b><span>Compare with D365</span><small>new locations, changed profiles, and warehouses D365 doesn't have yet</small></li>
+        <li><b>&#10003;</b><span>Nothing in a retired location</span><small>the journal won't export while stock sits in a location you're retiring</small></li>
+        <li><b>&#10003;</b><span>D365 limits</span><small>location ids over 10 characters and profiles missing a location type are caught first</small></li>
+        <li class="order-group">Licensed separately</li>
+        <li><b>+</b><span>Adds to any plan</span><small>$7,500 per migration project, all sites · one extra license file for the same company</small></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Safety -->
+<section id="safety" class="soft">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Safety</span>
+      <h2>The rules are in the code, not in a training deck</h2>
+      <p class="lead">A migration tool talks to two business systems. These limits are built into the app. No setting turns them off, and production opens only on purpose.</p>
+    </div>
+    <div class="guard">
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>AX stays read-only</h3><p>Every query runs in a transaction that is rolled back. The setup guide asks for a <code>db_datareader</code> login, and the app warns you if the login can write.</p></div>
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>No deletes, anywhere</h3><p>The D365 client sends only read, create and update requests. The app has no delete function to misuse.</p></div>
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 8.4 8 9 4.8-.6 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Production stays locked</h3><p>Sandboxes are always open. Production needs your license, an administrator marking the environment, and its name typed before every upload. Every request is checked again before it is sent.</p></div>
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secrets stay in Windows</h3><p>Passwords, client secrets and keys go into Windows Credential Manager, or stay in memory only. They are never written to settings files.</p></div>
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Append-only audit log</h3><p>Every test, preview, export, upload and approval is recorded. The log can't be edited or cleared.</p></div>
+      <div class="card reveal"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>No Delandtech cloud</h3><p>The app connects only to your systems. The license is an offline signed file, there is no telemetry, and no license server has to be reachable.</p></div>
+    </div>
+    <div class="note" style="margin-top:24px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Build and rehearse your migration in <b>sandbox and cloud-hosted environments</b>. At cut-over, an administrator unlocks <b>production</b> for the real load, with a red PRODUCTION warning on screen, the environment name typed for every upload and each step recorded in the audit log.</span>
+    </div>
+  </div>
+</section>
+
+<!-- Claude -->
+<section id="claude">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Optional · Claude assistant</span>
+      <h2>A second pair of eyes that asks before it acts</h2>
+      <p class="lead">Turn on the assistant to check a file before you load it, or to explain why an import failed. It runs on <b>your own</b> Claude account: in Microsoft Foundry, so your data stays in your Azure tenant, or through the Anthropic API if you'd rather not use Azure.</p>
+      <ul class="checks">
+        <li><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10"/></svg></i><div><b>Off by default</b>While it's off, the app doesn't contact Claude at all.</div></li>
+        <li><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.5"/><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/></svg></i><div><b>You set what it sees</b>Rows per lookup, whether it sees values at all, and which columns are masked.</div></li>
+        <li><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.2 2.8 2.8 6.2-6.2"/></svg></i><div><b>Three changes, each approved</b>It can save a query, export to Excel or load a file into a project, and only after you click Approve.</div></li>
+        <li><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></i><div><b>Hard limits</b>It can't delete, change AX data, start an import or load into production.</div></li>
+      </ul>
+      <p style="color:var(--muted);font-size:.94rem">Connect through Microsoft Foundry (sign in with Microsoft Entra ID or a key) or the Anthropic API (an API key, no Azure needed). Step-by-step setup instructions for both are included.</p>
+    </div>
+    <div class="dialog reveal" role="img" aria-label="Illustration of the Approve or Reject dialog">
+      <div class="win-bar"><span class="title">Approve this change?</span><span class="ctl"><i>&#10005;</i></span></div>
+      <div class="dbody">
+        <h4>Claude wants to load a file into an import project</h4>
+        <p class="sub">Only this exact plan runs. Reject is the default.</p>
+        <dl>
+          <dt>Environment</dt><dd>contoso-uat (sandbox)</dd>
+          <dt>Project</dt><dd>100 Customers V3</dd>
+          <dt>Entity</dt><dd>Customers V3</dd>
+          <dt>File</dt><dd>Customers V3 - 2026-11-26 101422.xlsx</dd>
+          <dt>Rows</dt><dd>1,284</dd>
+          <dt>Import</dt><dd>No. You press Import in D365.</dd>
+        </dl>
+        <div class="row"><span class="btn btn-ghost">Reject</span><span class="btn btn-primary">Approve</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="soft">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Pricing</span>
+      <h2>Licensed per migration, not per seat</h2>
+      <p class="lead">Each license is an offline signed file with an expiry date. Without one, the app opens in read-only mode. A free 10-day evaluation license lets your team try every feature on its own sandbox first.</p>
+    </div>
+    <div class="plans">
+      <div class="card plan reveal">
+        <h3>Project</h3>
+        <p class="for">For one company migrating from AX 2012 R3.</p>
+        <div class="price">$15,000</div>
+        <div class="per">per migration project, 12 months</div>
+        <a class="btn btn-ghost" href="#contact" data-plan="Project">Get started</a>
+        <ul>
+          <li>Install on every PC the project team needs</li>
+          <li>Sandbox and production loads</li>
+          <li>All standard queries and fill rules</li>
+          <li>Setup guides for your IT team</li>
+          <li>Email support during the project</li>
+        </ul>
+      </div>
+      <div class="card plan featured reveal">
+        <span class="ribbon">Recommended</span>
+        <h3>Project + guidance</h3>
+        <p class="for">For teams that want help getting set up and through rehearsals.</p>
+        <div class="price">$25,000</div>
+        <div class="per">per migration project, 12 months</div>
+        <a class="btn btn-primary" href="#contact" data-plan="Project + guidance">Get started</a>
+        <ul>
+          <li>Everything in Project</li>
+          <li>Help connecting AX and your sandboxes</li>
+          <li>Review of your import order and fill rules</li>
+          <li>About 40 hours of help from us</li>
+          <li>Help setting up the Claude assistant</li>
+          <li>Priority support through cut-over rehearsals</li>
+        </ul>
+      </div>
+      <div class="card plan reveal">
+        <h3>Partner</h3>
+        <p class="for">For consultancies running several client migrations.</p>
+        <div class="price">Talk to us</div>
+        <div class="per">volume pricing</div>
+        <a class="btn btn-ghost" href="#contact" data-plan="Partner">Contact sales</a>
+        <ul>
+          <li>A license for each client project</li>
+          <li>Partner pricing</li>
+          <li>Early access to new queries and entities</li>
+        </ul>
+      </div>
+    </div>
+    <p class="price-note"><b>Advanced WMS Inventory Loading</b> add-on: <b>$7,500</b> per migration project, all sites included, on top of any plan. <a href="#contact" data-plan="Advanced WMS Inventory Loading">Add it</a>.</p>
+    <p class="price-note">Go-live moved? Extend a license for <b>$2,500</b> per 6 months. Every paid plan includes production loads; the free evaluation is sandbox only. Prices in US dollars, before any applicable sales tax.</p>
+    <p class="price-note">Using the Claude assistant? Microsoft (through Azure) or Anthropic bills your organization for it directly.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions IT teams ask</h2>
+    </div>
+    <div class="faq">
+      <details><summary>What does it need to run?</summary><p>A Windows 10 or 11 PC, Microsoft ODBC Driver 18 for SQL Server, a read-only login to the AX 2012 R3 database, and a Microsoft Entra app registration for each D365 environment. The included guides walk your database, Entra and D365 administrators through each part.</p></details>
+      <details><summary>Can it load into production?</summary><p>Yes, for the cut-over, and only on purpose. Every paid plan includes production loads; the free evaluation is sandbox only. An administrator marks the production environment by typing its name, and every upload to it asks for the name again. As everywhere else, the app only loads the import project, and your team presses Import. The Claude assistant can read production to explain errors, but it can never load into it.</p></details>
+      <details><summary>Can we try it first?</summary><p>Yes. Ask us for a free 10-day evaluation license. It unlocks everything except production loads, so your team can run the standard queries against your own AX data and load them into a sandbox before you buy.</p></details>
+      <details><summary>What if a column name is wrong?</summary><p>D365 doesn't report it: it simply leaves that column out of the import. So before every load the app compares the file's columns with the entity's fields in your D365 environment and warns you about any it would ignore. When several queries are loaded together, the run stops at that query.</p></details>
+      <details><summary>Does it run the import for me?</summary><p>No. It loads the file into a Data management import project and stops there. Your team reviews the project and presses Import in D365, so a person always makes that call.</p></details>
+      <details><summary>What does the Advanced WMS Inventory Loading add-on do?</summary><p>It prepares your move to D365 warehouse management. It builds your location profiles, gives every warehouse location of every site its profile, and checks your on-hand inventory against them, so license plates land only in locations that track them. Then it loads the profiles, locations and inventory journal for one site at a time, or all sites at once. It needs its own license file next to the main license.</p></details>
+      <details><summary>Can we load one site at a time?</summary><p>Yes. With the Advanced WMS Inventory Loading add-on, pick a site and the app builds that site's profiles, locations and inventory journal only, ready to load into its own import projects. The other sites wait until you're ready.</p></details>
+      <details><summary>Which AX versions are supported?</summary><p>The standard queries are written for AX 2012 R3. Earlier AX 2012 versions are often close, and you can copy any query and adjust it in the app.</p></details>
+      <details><summary>Do we need Claude?</summary><p>No. The assistant is optional and off by default, and the rest of the app works without it. If you turn it on, it uses your organization's own Claude account, in Microsoft Foundry or through the Anthropic API.</p></details>
+      <details><summary>Where is our data sent?</summary><p>Only to your own systems: your AX SQL Server, your D365 environments and, if enabled, your own Claude account (your Microsoft Foundry deployment, or the Anthropic API with your key). The app has no telemetry and no Delandtech server.</p></details>
+      <details><summary>How is it installed?</summary><p>With a standard Windows installer that supports silent installs, so Intune and Configuration Manager can deploy it. The installer can be signed, and the install guide shows your IT team how to trust the publisher certificate.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="closing">
+  <div class="wrap split top">
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h2>See it on your own AX data</h2>
+      <p class="lead">Tell us about your migration and we'll set up a demo against a test copy of AX and one of your sandbox environments.</p>
+      <ul class="contact-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email us at <a href="mailto:sales@delandtech.com" data-email>sales@delandtech.com</a></span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg><span>Setup guides for your database, Entra, D365 and IT teams are included.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 8.4 8 9 4.8-.6 8-4.5 8-9V6l-8-3Z"/></svg><span>A demo needs no access to your production systems.</span></li>
+      </ul>
+    </div>
+    <div class="contact-card">
+      <form id="contact-form" novalidate>
+        <div class="form-2">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>Company<input name="company" autocomplete="organization" required></label>
+        </div>
+        <div class="form-2">
+          <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Interested in
+            <select name="plan">
+              <option>A demo</option>
+              <option>Project</option>
+              <option>Project + guidance</option>
+              <option>Partner</option>
+              <option>Advanced WMS Inventory Loading</option>
+            </select>
+          </label>
+        </div>
+        <label>About your migration<textarea name="message" placeholder="AX companies, rough record counts, target go-live, and whether you have D365 sandbox environments yet"></textarea></label>
+        <button class="btn btn-primary" type="submit">Open in my email app</button>
+        <p class="form-note">Nothing is sent to a server. This opens a pre-filled email in your own email app, and you decide whether to send it.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#included">Features</a></li><li><a href="#safety">Safety</a></li><li><a href="#claude">Claude assistant</a></li></ul></div>
+      <div><h4>Buy</h4><ul><li><a href="#pricing">Pricing</a></li><li><a href="#contact">Book a demo</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© <span id="year">2026</span> Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365, Dynamics AX, Azure and Microsoft Foundry are trademarks of the Microsoft group of companies. Claude and Anthropic are trademarks of Anthropic, PBC. Delandtech isn't affiliated with or endorsed by Microsoft or Anthropic.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/site.js?v=5"></script>
+</body>
+</html>
