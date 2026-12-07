@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AX 2012 to Dynamics 365 Data Migration Checklist | Delandtech</title>
+<meta name="description" content="A practical checklist for ERP master data migration from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations: what to set up in D365 first, the order to import data entities, cut-over balances and the checks that catch silent failures.">
+<meta property="og:title" content="AX 2012 to Dynamics 365 Data Migration Checklist">
+<meta property="og:description" content="What to set up first, the order to import data entities, cut-over balances, and the checks that catch silent failures.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "AX 2012 to Dynamics 365 data migration checklist",
+  "description": "What to set up in D365 first, the order to import data entities, cut-over balances, and the checks that catch silent failures.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html"
+}
+</script>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css?v=6">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px">Article · December 7, 2026</p>
+    <h1>AX 2012 to Dynamics 365 data migration checklist</h1>
+    <p class="lead">Most AX 2012 to Dynamics 365 Finance &amp; Operations projects don't fail on the big decisions. They fail on master data: an entity loaded before the setup it depends on, a column D365 quietly ignored, a journal that won't balance at cut-over. This checklist is the order we work in, and the checks that catch those problems before go-live.</p>
+
+    <h2>1. Decide what moves, and what doesn't</h2>
+    <ul>
+      <li><b>Master data and setup move.</b> Customers, vendors, products, BOMs, routes, units, payment terms, sales tax, warehouses and locations.</li>
+      <li><b>Open items move at cut-over, not history.</b> Open AR and AP, on-hand inventory, open sales, purchase and production orders. Closed transactions stay in AX (or a reporting copy of it).</li>
+      <li><b>Clean in AX before you extract.</b> Inactive customers, duplicate vendors, items with no transactions in years: every record you leave behind is one you don't have to map, load and test.</li>
+      <li><b>Write down the source of truth for each entity.</b> Some setup is better rebuilt in D365 than copied, especially anything whose design changed between versions.</li>
+    </ul>
+
+    <h2>2. Set up what can't come from AX</h2>
+    <p>Some D365 configuration has no clean AX source and has to exist before any data loads:</p>
+    <ul>
+      <li>Legal entities, the chart of accounts, account structures and financial dimensions</li>
+      <li>Posting profiles for customers, vendors and inventory</li>
+      <li>Journal names for the general journal, vendor invoices and inventory movements</li>
+      <li>Number sequences you want D365 to own (the rest can load from AX, see step 5)</li>
+    </ul>
+    <p>Get these reviewed by finance early. Everything downstream fails, or worse, posts to the wrong account, if they're wrong.</p>
+
+    <h2>3. Import data entities in dependency order</h2>
+    <p>D365 data entities validate against each other. Load customers before their customer groups exist and the import fails; load released products before units and unit conversions and you get errors that point nowhere near the real cause. The order that works:</p>
+    <ol>
+      <li><b>Addresses and reference data:</b> countries, states, counties, cities, postal codes.</li>
+      <li><b>Financial setup:</b> payment schedules and days, terms of payment, methods of payment, cash discounts, main account categories and main accounts.</li>
+      <li><b>Sales tax:</b> authorities, settlement periods, ledger posting groups, tax codes and values, tax groups and item tax groups.</li>
+      <li><b>Groups:</b> customer and vendor groups, price and discount groups, buyer groups, item groups, item model groups, dimension and tracking groups, coverage groups.</li>
+      <li><b>Units:</b> units, then standard unit conversions.</li>
+      <li><b>Sites and warehouses:</b> sites, warehouses, aisles, locations.</li>
+      <li><b>Parties:</b> customers and vendors, then their postal addresses and contacts.</li>
+      <li><b>Products:</b> products, released products, product-specific unit conversions, default order settings, warehouse defaults, barcodes, category assignments, item coverage, batches, standard costs.</li>
+      <li><b>Manufacturing:</b> BOMs, then calendars and working times, production units, resources and resource groups, operations, routes and route versions.</li>
+      <li><b>Prices and agreements:</b> sales and purchase price journals, purchase agreements.</li>
+      <li><b>Cut-over:</b> license plates, open AR, open AP, on-hand inventory, open sales, purchase and production orders.</li>
+    </ol>
+    <p>Name your import projects so they sort in this order in Data management (for example <code>100 Customers</code>, <code>110 Vendors</code>). Anyone on the team can then see what's next.</p>
+
+    <h2>4. Check columns before every load</h2>
+    <p>This one catches teams by surprise: when a file has a column the D365 entity doesn't know (a typo, or a field that was renamed between entity versions), D365 drops it without an error. The import succeeds, and the data is missing. Before loading, compare the file's column names with the entity's field list in the target environment, and stop on any mismatch.</p>
+
+    <h2>5. Plan the cut-over balances</h2>
+    <ul>
+      <li><b>Pick one cut-off date</b> and use it for every open-balance extract: open AR, open AP and on-hand all as of the same moment.</li>
+      <li><b>Load main accounts again just before open AR and AP.</b> Accounts added in AX since the first load must exist in D365, or those journal lines are left out and the journal won't balance.</li>
+      <li><b>Check every ledger account in the journal file</b> against the legal entity's chart of accounts before loading, for the same reason.</li>
+      <li><b>Load number sequences again just before cut-over</b> so the next numbers match AX's, and D365 doesn't reuse an invoice or order number.</li>
+      <li><b>Use a separate journal for each balance</b> (open AR, open AP, inventory, prices), so one journal number is never reused for another.</li>
+      <li><b>Reconcile:</b> AR and AP aging in AX against D365 by customer and vendor, inventory value by site, and the trial balance.</li>
+    </ul>
+
+    <h2>6. Warehouse management needs its own plan</h2>
+    <p>If D365 runs advanced warehouse management, every location needs a location profile, and every license plate has to land in a location whose profile tracks license plates. AX 2012 locations rarely map one to one. Decide each site's profiles, find the on-hand that sits in locations that won't track plates, and move it on paper before you build the inventory journal.</p>
+
+    <h2>7. Rehearse, then rehearse again</h2>
+    <ul>
+      <li>Run the full load at least twice in a sandbox, timing each step. The second run shows whether the order and the instructions actually work.</li>
+      <li>Keep a log of every extract and load: what ran, against which environment, with which file.</li>
+      <li>Never test against production. Make loading into production a deliberate, separate step.</li>
+      <li>Load into import projects without importing automatically, so a person reviews the staging data and presses Import.</li>
+    </ul>
+
+    <h2>8. At go-live</h2>
+    <ul>
+      <li>Freeze AX transactions at the cut-off.</li>
+      <li>Run the cut-over extracts, load, review staging, import.</li>
+      <li>Reconcile balances with finance before anyone posts in D365.</li>
+      <li>Keep AX read-only and available for history and audits.</li>
+    </ul>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Doing this with less scripting</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> builds this checklist in: 127 ready-made queries from AX 2012 R3, mapped to D365 data entities and run in import order, with the column check, ledger account check and production safeguards in the code. It reads AX only and never deletes. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved. <a href="../privacy.html">Privacy</a></span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=5" defer></script>
+</body>
+</html>

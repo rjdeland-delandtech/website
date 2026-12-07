@@ -2,10 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://delandtech.com/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://delandtech.com/privacy.html</loc>
     <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>
