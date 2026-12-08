@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D365 Data Entity Import Order Explained | Delandtech</title>
+<meta name="description" content="Why Dynamics 365 Finance & Operations data entities must be imported in dependency order, how execution units, levels and sequence work in Data management, and a worked order for customers, vendors and products.">
+<meta property="og:title" content="D365 Data Entity Import Order Explained">
+<meta property="og:description" content="Why data entities must load in dependency order, how execution units, levels and sequence work, and a worked order for customers, vendors and products.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/d365-data-entity-import-order.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/d365-data-entity-import-order.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "D365 data entity import order explained",
+  "description": "Why data entities must load in dependency order, how execution units, levels and sequence work, and a worked order for customers, vendors and products.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/d365-data-entity-import-order.html"
+}
+</script>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css?v=6">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px">Article · December 7, 2026</p>
+    <h1>D365 data entity import order explained</h1>
+    <p class="lead">In Dynamics 365 Finance &amp; Operations, the order you import data entities in matters as much as the data itself. Load a customer before its customer group exists and the record fails. Load released products before their units and you get errors that point nowhere near the real cause. This article explains why the order matters, how Data management lets you control it, and how to work out the right order for your own entities.</p>
+
+    <h2>Why order matters</h2>
+    <p>A data entity is a flattened view over one or more D365 tables. When you import, D365 first loads your file into a staging table, then copies each staging row into the target tables, running the same validation a user would trigger on the form. Part of that validation checks that every value pointing at another record actually exists:</p>
+    <ul>
+      <li>A customer's <b>customer group</b>, <b>terms of payment</b>, <b>method of payment</b> and <b>sales tax group</b> must already be set up.</li>
+      <li>A released product's <b>item group</b>, <b>item model group</b>, <b>storage and tracking dimension groups</b> and <b>units</b> must already exist.</li>
+      <li>A BOM line's <b>item</b> must already be a released product in that legal entity.</li>
+      <li>Default <b>financial dimensions</b> must use values that exist and fit the account structure.</li>
+    </ul>
+    <p>If the parent record isn't there, the child fails, or loads with a blank field, depending on the entity and field. Worse, one missing parent can fail thousands of rows, and the error log shows the symptom on each child rather than the one setup record that's actually missing.</p>
+    <p>So the rule is simple: <b>every record has to load after everything it refers to.</b> The work is in knowing what refers to what.</p>
+
+    <h2>The layers: setup, master, open transactions</h2>
+    <p>D365 gives every data entity a category: <b>Parameter</b>, <b>Reference</b>, <b>Master</b>, <b>Document</b> or <b>Transaction</b>. You can see it in the entity list in Data management. The categories make a good first cut at an order, because each layer mostly refers to the layers before it:</p>
+    <ol>
+      <li><b>Parameters:</b> module parameters and number sequences. Mostly set up by hand or copied between environments, not migrated from AX.</li>
+      <li><b>Reference data:</b> the lookups everything else points at. Address setup, terms and methods of payment, sales tax, groups of every kind, units, sites and warehouses.</li>
+      <li><b>Master data:</b> customers, vendors, products, released products, BOMs, routes, resources.</li>
+      <li><b>Documents:</b> open sales, purchase and production orders.</li>
+      <li><b>Transactions:</b> journals, such as open AR and AP balances and on-hand inventory at cut-over.</li>
+    </ol>
+    <p>Categories alone aren't enough, though. Reference entities refer to each other (tax groups need tax codes, unit conversions need units), and so do master entities (released products need products, BOMs need released products). Inside each layer you still have to sort by dependency.</p>
+
+    <h2>How Data management runs entities in order</h2>
+    <p>An import project in the Data management workspace can hold many entities. Each entity in the project gets three numbers, often written as <code>1.2.3</code>:</p>
+    <ul>
+      <li><b>Execution unit.</b> Entities in different execution units have no ordering between them. Use separate units only for entities that don't depend on each other at all, so they can run in parallel.</li>
+      <li><b>Level in execution unit.</b> Within a unit, levels run one after another. All of level 1 finishes before level 2 starts. Entities in the same level can run in parallel.</li>
+      <li><b>Sequence.</b> Within a level, entities are processed in sequence-number order.</li>
+    </ul>
+    <p>In practice, the safest setup for a migration is one execution unit, with each dependency step on its own level. You give up some parallel processing, but you never load a child before its parent. Use <b>Entity sequence</b> on the import project to set the numbers, and the resequencing options to renumber after you add an entity in the middle. A data package exported from the project keeps the sequence in its manifest, so the next environment loads in the same order.</p>
+    <p>Many teams also split a migration into several import projects, one per step, and name them so they sort in order (<code>100 Units</code>, <code>110 Customer groups</code>, <code>200 Customers</code>). It's slower to run, but a person can check each step's staging data and errors before starting the next one, and anyone on the team can see what's next.</p>
+
+    <h2>A worked order</h2>
+    <p>Here's the dependency chain for the three entity families almost every migration starts with. Each step assumes the steps above it are done.</p>
+
+    <h3>Shared setup</h3>
+    <ol>
+      <li>Address setup: countries and regions, states, counties, cities, postal codes.</li>
+      <li>Main accounts, financial dimensions and their values (if they're not already configured).</li>
+      <li>Terms of payment, payment days and schedules, methods of payment, cash discounts.</li>
+      <li>Sales tax: authorities, settlement periods, ledger posting groups, tax codes and values, then sales tax groups and item sales tax groups.</li>
+      <li>Units, then standard unit conversions.</li>
+      <li>Sites, then warehouses, then locations.</li>
+    </ol>
+
+    <h3>Customers and vendors</h3>
+    <ol>
+      <li>Customer groups and vendor groups (they can refer to terms of payment, so they come after them).</li>
+      <li>Price and discount groups, buyer groups, delivery terms and modes.</li>
+      <li>Customers and vendors.</li>
+      <li>Their additional postal addresses, then contacts and contact information.</li>
+      <li>Fields that refer to other customers or vendors, like <b>invoice account</b>, in a second pass. If customer A invoices to customer B, and B is later in the file, the first pass can fail.</li>
+    </ol>
+
+    <h3>Products</h3>
+    <ol>
+      <li>Item groups, item model groups, storage and tracking dimension groups, coverage groups.</li>
+      <li>Products (shared across legal entities), then released products (per legal entity).</li>
+      <li>Product-specific unit conversions.</li>
+      <li>Default order settings, site and warehouse defaults, barcodes, category assignments.</li>
+      <li>Item coverage, batches, then standard costs.</li>
+      <li>BOMs, then resources, operations and routes.</li>
+      <li>Sales and purchase price journals and trade agreements.</li>
+    </ol>
+    <p>Open balances and open orders come last, after a final reload of anything that changed in AX since the first pass, such as new main accounts, customers or items. Our <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a> has the full order, including manufacturing and cut-over.</p>
+
+    <h2>Traps that look like ordering problems</h2>
+    <ul>
+      <li><b>Unmapped columns.</b> Data management maps file columns to entity fields by name. A column whose name doesn't match isn't mapped, and its data doesn't load, even though the import succeeds. Compare every file's column names with the entity's fields before loading.</li>
+      <li><b>Shared versus per-company data.</b> Products are shared, released products belong to one legal entity. Loading released products into the wrong company looks like a missing-reference error later on, when BOMs or prices fail.</li>
+      <li><b>Number sequences.</b> If an entity expects D365 to assign the number and the sequence isn't set up (or is set to manual), rows fail with errors about the number, not the setup.</li>
+      <li><b>Parallel import.</b> Some entities with their own import logic, Microsoft names Vendors V2 as one, must run with an import task count of 1. Split them across threads and you get failures that come and go between runs.</li>
+      <li><b>Entity versions.</b> Microsoft adds new versions of entities (V2, V3) with different field names. A template built against one version won't map cleanly to another, so check which version your target environment uses.</li>
+    </ul>
+
+    <h2>Working out the order for your own entities</h2>
+    <ol>
+      <li><b>List every entity you'll load,</b> with its category.</li>
+      <li><b>For each one, list the fields that point at other records:</b> groups, codes, accounts, items, parties. The entity's field list and the form's lookups tell you which they are.</li>
+      <li><b>Sort so that every entity comes after everything it points at.</b> If two entities point at each other, load one without the circular field, then update it in a second pass.</li>
+      <li><b>Turn the result into execution units, levels and sequences</b>, or numbered import projects.</li>
+      <li><b>Rehearse in a sandbox</b> from an empty company, at least twice. The first run finds the dependencies you missed. The second proves the order works.</li>
+    </ol>
+    <p>Write the order down and keep it with the project. It becomes your cut-over runbook, and it's what lets someone else run the load if you're not there. If you're still deciding whether to upgrade or reimplement, see <a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">The order, already worked out</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> has the import order built in: ready-made queries from AX 2012 R3, each mapped to its D365 data entity and run in dependency order, with the column check and ledger account check before every load. It only reads AX and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=5" defer></script>
+</body>
+</html>

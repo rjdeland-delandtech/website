@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AX 2012 End of Support: What to Do Now | Delandtech</title>
+<meta name="description" content="Dynamics AX 2012 R3 has been out of support since January 2023, and the SQL Server and Windows Server versions under it are ending too. The real risks, your four options, and what to do in the next 90 days.">
+<meta property="og:title" content="AX 2012 End of Support: What to Do Now">
+<meta property="og:description" content="The real risks of staying on AX 2012, your four options, and what to do in the next 90 days.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-end-of-support-what-to-do-now.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-end-of-support-what-to-do-now.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "AX 2012 end of support: what to do now",
+  "description": "The real risks of staying on AX 2012, your four options, and what to do in the next 90 days.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-end-of-support-what-to-do-now.html"
+}
+</script>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css?v=6">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px">Article · December 7, 2026</p>
+    <h1>AX 2012 end of support: what to do now</h1>
+    <p class="lead">Dynamics AX 2012 R3 left Microsoft's extended support on January 10, 2023. Plenty of companies still run it, and it still posts invoices every day. But the ground under it keeps moving: the SQL Server and Windows Server versions it runs on are reaching their own end dates, and the people who know it well are getting harder to find. Here is where things stand, what the real risks are, and what to do in the next 90 days.</p>
+
+    <h2>Where things stand</h2>
+    <ul>
+      <li><b>AX 2012 R3:</b> mainstream support ended October 12, 2021, and extended support ended January 10, 2023. Earlier releases (AX 2012 and AX 2012 R2) were already out of support by then.</li>
+      <li><b>SQL Server 2014:</b> extended support ended July 2024. <b>SQL Server 2016:</b> extended support ended July 2026. Paid Extended Security Updates are available for both, for a limited time.</li>
+      <li><b>Windows Server 2012 R2:</b> extended support ended October 2023, and its paid Extended Security Updates ended in October 2026. <b>Windows Server 2016:</b> extended support ends January 13, 2027.</li>
+    </ul>
+    <p>Most AX 2012 R3 installs sit on some mix of those four. If yours is on Windows Server 2016, the clock that matters most right now is the operating system's, not AX's.</p>
+
+    <h3>What "out of support" means in practice</h3>
+    <ul>
+      <li><b>No security fixes</b> for AX itself, and soon none for the servers under it unless you pay for them.</li>
+      <li><b>No regulatory or tax updates.</b> Changes to tax rules, year-end reporting and electronic invoicing land in Dynamics 365, not in AX 2012. You patch them yourself or work around them.</li>
+      <li><b>No Microsoft support cases.</b> When something breaks, you rely on your own team or a partner who still keeps AX 2012 skills.</li>
+    </ul>
+    <p>None of this stops AX working tomorrow. It means every year you stay, the cost and risk of staying go up, and the work of leaving doesn't get any smaller.</p>
+
+    <h2>The risks that actually bite</h2>
+    <ul>
+      <li><b>Security reviews and insurance.</b> Auditors and cyber-insurance questionnaires ask whether your financial system and its servers are supported. "No" is getting harder to explain.</li>
+      <li><b>Integrations.</b> Banks, carriers, EDI partners and tax services keep moving to newer protocols and APIs. Each change means custom work on an old platform.</li>
+      <li><b>People.</b> The developers and administrators who built your AX customizations retire or move on, and new hires learn D365, not AX 2012.</li>
+      <li><b>Hardware and virtualization.</b> Older SQL Server and Windows Server versions can't be moved freely to newer hosts or clouds without paid security updates or extra work.</li>
+      <li><b>A rushed move later.</b> The worst migrations are the ones started after a failure or an audit finding, with no time to clean data or rehearse.</li>
+    </ul>
+
+    <h2>Your four options</h2>
+
+    <h3>1. Stay on AX 2012 for now, and contain the risk</h3>
+    <p>A reasonable bridge if a move is already planned and funded. Isolate the AX servers on the network, restrict who can reach them, keep tested backups, pay for Extended Security Updates on the SQL Server and Windows Server where they're still offered, and line up a partner who can support AX. Treat it as a bridge of months, not years.</p>
+
+    <h3>2. Upgrade to Dynamics 365 Finance &amp; Operations</h3>
+    <p>Microsoft's upgrade path takes your AX 2012 database through a data upgrade into D365, keeping history. It's supported only from AX 2012 R2 or R3, and the pre-upgrade checklist expects R3 CU13 or the required updates on older builds. The data moves to Azure SQL Database through SQL transaction replication, and the data upgrade runs in a sandbox environment before cut-over. Customizations don't carry over as they are: D365 doesn't allow overlayering, so every modification has to be rewritten as an extension or replaced by standard functionality.</p>
+    <p><b>Best when:</b> customizations are light, your processes haven't changed much, and you need years of transaction history inside D365.</p>
+
+    <h3>3. Reimplement D365, and migrate master data and open balances</h3>
+    <p>Set D365 up fresh, using standard processes where you can, then load master data (customers, vendors, products, BOMs, routes and setup) and open balances at cut-over. Closed history stays in AX, kept read-only for reporting and audits.</p>
+    <p><b>Best when:</b> AX is heavily customized, data quality is uneven, or the business has outgrown how AX was originally set up. You pay for a cleaner system with the work of mapping and loading data, which is mostly about doing it in the right order. Our <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a> covers that path step by step.</p>
+
+    <h3>4. Move to a different ERP</h3>
+    <p>Sometimes the right answer, especially for a business that has changed shape. The data work looks a lot like option 3: extract, clean, map and load master data and open balances. It's simply mapped to a different target.</p>
+
+    <h2>How to choose</h2>
+    <p>Five questions settle most of it:</p>
+    <ol>
+      <li><b>How much custom code do you have,</b> and how much of it still earns its keep? Count objects in the customer and partner layers, and ask the business which features they'd miss.</li>
+      <li><b>How clean is your data?</b> Duplicate vendors, abandoned items and customers with no activity in years all come along in an upgrade.</li>
+      <li><b>How much history do you need in the new system?</b> Many companies find they need open items plus a few years of reporting, and that a read-only AX covers the rest.</li>
+      <li><b>Have your processes changed</b> since AX went live? New sites, new lines of business or new warehouse operations favor a fresh setup.</li>
+      <li><b>What's your deadline?</b> A server end date, a contract renewal or a fiscal year start sets the timeline, and the timeline limits the options.</li>
+    </ol>
+
+    <h2>What to do in the next 90 days</h2>
+    <p>Whatever you choose, this work pays off, and none of it commits you to a path yet.</p>
+    <ol>
+      <li><b>List what runs on AX.</b> Modules in use, customizations, ISV solutions, reports, integrations and scheduled batch jobs. Note who owns each one.</li>
+      <li><b>Check the stack.</b> Write down the AX build, SQL Server and Windows Server versions on every server, with each one's end date. That tells you how much time you actually have.</li>
+      <li><b>Profile your master data.</b> Count customers, vendors, items, BOMs and routes, and how many are active. Find duplicates and records with no transactions in years. This sizes the migration, whichever way you go.</li>
+      <li><b>Start cleaning in AX.</b> Block or retire inactive records, merge duplicates and fix bad addresses now. Every record you clean in AX is one you don't have to map, load and test later.</li>
+      <li><b>Freeze new customizations</b> unless they're urgent. Each one is something else to upgrade or rebuild.</li>
+      <li><b>Contain the current risk.</b> Isolate the AX servers, review who has access, test a restore from backup, and price Extended Security Updates where they're still available.</li>
+      <li><b>Decide how you'll keep history.</b> Whatever happens, plan to keep AX (or a copy of its database) read-only for audits and lookups after go-live.</li>
+      <li><b>Get a D365 sandbox</b> and load a slice of real data into it: a few customers, vendors and items. It shows how far your data is from D365's shape far better than any workshop.</li>
+    </ol>
+
+    <h2>If you choose to reimplement</h2>
+    <p>Most of the effort and risk sits in the data. D365 data entities validate against each other, so they have to be imported in dependency order: setup before groups, groups before customers and products, products before BOMs, and open balances last. We explain why, and how to set the order in Data management, in <a href="d365-data-entity-import-order.html">D365 data entity import order explained</a>.</p>
+    <p>Three habits make the difference at go-live: compare every file's columns with the target entity before loading, rehearse the full load at least twice in a sandbox, and reconcile AR, AP, inventory and the trial balance with finance before anyone posts in D365.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Moving master data without the scripting</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> is built for option 3. It reads master data and open balances from AX 2012 R3 with ready-made queries, maps them to D365 data entities and loads them in import order, with column and ledger account checks before every load. It only reads AX and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365, Dynamics AX, SQL Server, Windows Server and Azure are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=5" defer></script>
+</body>
+</html>
