@@ -329,6 +329,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 textarea { min-height: 120px; resize: vertical; }
 .form-note { color: var(--muted); font-size: .84rem; margin: 0; }
 
+/* Overview video: a local poster until the visitor presses play, then the YouTube player */
+.video-section { padding-bottom: 72px; }
+.video { position: relative; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #071a33; box-shadow: var(--shadow-lg); }
+.video-play { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; font: inherit; }
+.video-play img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter .2s; }
+.video-play:hover img { filter: brightness(1.08); }
+.video-play:focus-visible { outline: 3px solid var(--brand-2); outline-offset: -3px; }
+.video-cue { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px 10px 10px; border-radius: 999px; background: rgba(7, 26, 51, .82); border: 1px solid rgba(56, 194, 178, .6); color: #fff; font-weight: 600; font-size: 1rem; white-space: nowrap; transition: transform .2s, background .2s; }
+.video-cue small { color: #b9cbe0; font-weight: 400; }
+.video-play:hover .video-cue { background: rgba(7, 26, 51, .95); transform: translateX(-50%) scale(1.04); }
+.video-icon { width: 44px; height: 44px; border-radius: 50%; background: #38c2b2; position: relative; flex: none; }
+.video-icon::after { content: ""; position: absolute; left: 17px; top: 13px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #071a33; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-note { text-align: center; color: var(--muted); font-size: .86rem; margin: 16px auto 0; max-width: 64ch; }
+@media (max-width: 560px) { .video-cue { font-size: .9rem; padding-right: 16px; } .video-icon { width: 36px; height: 36px; } .video-icon::after { left: 14px; top: 10px; border-width: 8px 0 8px 13px; } }
+
 /* Footer */
 footer { background: var(--bg-soft); border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; padding: 56px 0 32px; }
 .foot { display: grid; gap: 32px; }

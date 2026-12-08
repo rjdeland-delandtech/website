@@ -42,6 +42,22 @@
     });
   }
 
+  // Overview video: show a local poster; load the YouTube player (privacy-enhanced mode) only on play.
+  document.querySelectorAll(".video[data-youtube]").forEach(function (box) {
+    var btn = box.querySelector(".video-play");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(box.getAttribute("data-youtube")) + "?autoplay=1&rel=0";
+      f.title = box.getAttribute("data-title") || "Video";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      f.allowFullscreen = true;
+      box.replaceChild(f, btn);
+      f.focus();
+    });
+  });
+
   var form = document.getElementById("contact-form");
   if (!form) return;
 
