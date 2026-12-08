@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Delandtech: AX 2012 to D365 data migration</title>
+  <link>https://delandtech.com/articles/</link>
+  <atom:link href="https://delandtech.com/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Practical articles on moving master data from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations.</description>
+  <language>en-us</language>
+  <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>D365 data import errors: what they mean and how to fix them</title>
+    <link>https://delandtech.com/articles/d365-data-import-errors.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/d365-data-import-errors.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>File and mapping errors, staging errors, missing references and threading problems in Data management, and how to find the real cause.</description>
+  </item>
+  <item>
+    <title>Migrating customers and vendors from AX 2012 to D365</title>
+    <link>https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>The AX tables behind customers and vendors, the global address book, addresses, contacts, bank accounts, dimensions and the order to load them.</description>
+  </item>
+  <item>
+    <title>Migrating products from AX 2012 to D365: products, released products and dimensions</title>
+    <link>https://delandtech.com/articles/ax-2012-products-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-products-to-d365.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Shared products versus released products, which entity to use, dimension groups, units, warehouse settings, costs and the order to load them.</description>
+  </item>
+  <item>
+    <title>D365 data entity import order explained</title>
+    <link>https://delandtech.com/articles/d365-data-entity-import-order.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/d365-data-entity-import-order.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Why data entities must load in dependency order, how execution units, levels and sequence work, and a worked order for customers, vendors and products.</description>
+  </item>
+  <item>
+    <title>AX 2012 end of support: what to do now</title>
+    <link>https://delandtech.com/articles/ax-2012-end-of-support-what-to-do-now.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-end-of-support-what-to-do-now.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>The real risks of staying on AX 2012, your four options, and what to do in the next 90 days.</description>
+  </item>
+  <item>
+    <title>AX 2012 to Dynamics 365 data migration checklist</title>
+    <link>https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <description>What to set up first, the order to import data entities, cut-over balances, and the checks that catch silent failures.</description>
+  </item>
+</channel>
+</rss>

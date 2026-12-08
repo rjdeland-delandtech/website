@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating Products from AX 2012 to D365: Products, Released Products and Dimensions | Delandtech</title>
+<meta name="description" content="How to move items from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations: shared products versus released products, which data entity to use, dimension groups, units, warehouse settings, costs and the order to load them.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating Products from AX 2012 to D365">
+<meta property="og:description" content="Shared products versus released products, which entity to use, dimension groups, units, warehouse settings, costs and the order to load them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-products-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance & Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-products-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating products from AX 2012 to D365: products, released products and dimensions",
+  "description": "Shared products versus released products, which entity to use, dimension groups, units, warehouse settings, costs and the order to load them.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-products-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating products from AX 2012 to D365: products, released products and dimensions" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 7, 2026</p>
+    <h1>Migrating products from AX 2012 to D365: products, released products and dimensions</h1>
+    <p class="lead">Items touch more of Dynamics 365 Finance &amp; Operations than any other master data. Sales, purchasing, inventory, warehousing, production and costing all read from them, and a wrong setting on an item group or a dimension group can't easily be changed once transactions exist. This article covers how products are structured in AX 2012 R3 and D365, which data entities to use, the setup they depend on, and the order to load it all.</p>
+
+    <h2>Shared products and released products</h2>
+    <p>AX 2012 introduced the split that D365 still uses:</p>
+    <ul>
+      <li>A <b>product</b> is shared across all legal entities. It holds the product number, name, type (item or service) and subtype: a <b>distinct product</b>, or a <b>product master</b> that has variants. In AX 2012 it lives in <code>EcoResProduct</code>, with names and descriptions per language in <code>EcoResProductTranslation</code>.</li>
+      <li>A <b>released product</b> is the product as one legal entity uses it, with its item number, groups, units, prices and default order settings. In AX 2012 it lives in <code>InventTable</code>, with the inventory, purchase and sales units and prices in <code>InventTableModule</code>, and the item, model and dimension group assignments in their own tables.</li>
+    </ul>
+    <p>Because the structure is the same, the mapping is mostly direct. What differs is the setup the D365 items will point at, and the decisions the business makes on the way, such as new item groups, new costing methods or warehouse management.</p>
+
+    <h2>Which data entities to use</h2>
+    <p>Microsoft offers three main entities for products, and choosing well saves a lot of rework:</p>
+    <ul>
+      <li><b>Products V2</b> creates and updates shared products and product masters, without releasing them.</li>
+      <li><b>Released products V2</b> creates and updates released products. The shared product must already exist. It has the full set of released product fields.</li>
+      <li><b>Released product creation V2</b> creates the shared product and releases it in one step. It's simpler, but it carries only the fields from the product creation dialog, and it doesn't allow updates.</li>
+    </ul>
+    <p>For a migration, the usual pattern is <b>Products V2</b> first, then <b>Released products V2</b> per legal entity. You can rerun both as many times as you need, which you will: every test load and the final cut-over reload changed items. Released product creation V2 is better suited to creating new items in day-to-day use than to migrating thousands of existing ones.</p>
+    <p>Product masters with variants need more: product dimension values (sizes, colors, styles, configurations) for each master, then the <b>Product variants</b> entity for the shared variants, then <b>Released product variants</b> per legal entity.</p>
+
+    <h2>The setup items depend on</h2>
+    <p>Every released product points at setup records that must already exist in the legal entity:</p>
+    <ul>
+      <li><b>Units and unit conversions.</b> D365 ships with standard units, and their symbols may not match yours. If AX uses <code>EA</code> and D365 uses <code>ea</code> or <code>Pcs</code>, decide on one set and map every unit in the extract. Load units and standard conversions first. Item-specific conversions come after the released products.</li>
+      <li><b>Item groups.</b> They drive the ledger postings for the item. Agree them with finance, because the posting setup is often redesigned during a reimplementation.</li>
+      <li><b>Item model groups.</b> They set the costing method (FIFO, weighted average, standard cost and so on) and whether stock can go negative. The costing method is very hard to change once transactions exist, so this decision comes first.</li>
+      <li><b>Storage, tracking and product dimension groups.</b> Storage groups decide which of site, warehouse and location are tracked. Tracking groups decide batch and serial numbers. Product dimension groups decide which variant dimensions a product master uses. The shared product's product dimension group comes with the product. Storage and tracking groups are set per released product.</li>
+      <li><b>Sales tax groups for items</b>, buyer groups, coverage groups and any other group fields you use.</li>
+      <li><b>Sites and warehouses</b>, if the released products carry default sites and warehouses.</li>
+    </ul>
+
+    <h3>If you move to advanced warehouse management</h3>
+    <p>Many AX 2012 sites used basic inventory, or the older WMS II, and adopt advanced warehouse management in D365. Every item stocked in a warehouse that uses warehouse management processes then needs a <b>storage dimension group</b> with warehouse management processes enabled, a <b>reservation hierarchy</b> and a <b>unit sequence group</b>. None of these exist in AX 2012 R3 data, so they have to be decided and assigned during the migration, usually by item group. Plan them early. They decide how locations, license plates and units work in the warehouse.</p>
+
+    <h2>Fields that need care</h2>
+    <ul>
+      <li><b>Product number and item number.</b> They can differ in both systems. Most migrations keep the AX item number, and set the product number to match where it doesn't already.</li>
+      <li><b>Names and translations.</b> Extract the name in the system language for the shared product, and other languages as translations if you print documents in them.</li>
+      <li><b>Default order settings.</b> AX keeps default sites, warehouses, minimum and multiple quantities, and lead times in separate setup tables, per order type and sometimes per site. They have their own entities in D365 and load after the released products.</li>
+      <li><b>Search names, external item numbers and barcodes.</b> These are how people find items. Bring them over, or users will notice on the first day.</li>
+      <li><b>Obsolete items.</b> Don't migrate items that haven't moved in years, have no stock, no open orders and no BOM use. Agree the rule with the business before you extract.</li>
+    </ul>
+
+    <h2>The load order</h2>
+    <ol>
+      <li><b>Units,</b> then standard unit conversions.</li>
+      <li><b>Groups:</b> item groups, item model groups, storage, tracking and product dimension groups, buyer and coverage groups, item sales tax groups. Reservation hierarchies and unit sequence groups if you use warehouse management.</li>
+      <li><b>Product dimension values</b> for product masters.</li>
+      <li><b>Shared products and product masters</b> with Products V2, then their translations.</li>
+      <li><b>Shared variants,</b> if you have product masters.</li>
+      <li><b>Released products</b> with Released products V2, per legal entity, then released variants.</li>
+      <li><b>Item-specific unit conversions.</b></li>
+      <li><b>Default order settings,</b> site-specific settings, barcodes, external item numbers and category assignments.</li>
+      <li><b>Item coverage</b> for master planning.</li>
+      <li><b>Costs:</b> standard costs in a costing version, activated, before any on-hand inventory is loaded.</li>
+      <li><b>BOMs, routes and trade agreements</b> after that, then on-hand inventory at cut-over.</li>
+    </ol>
+    <p>See <a href="d365-data-entity-import-order.html">D365 data entity import order explained</a> for how to set this order up in an import project.</p>
+
+    <h2>Checks after each load</h2>
+    <ul>
+      <li><b>Counts per legal entity, item group and item model group,</b> AX against D365.</li>
+      <li><b>Units.</b> Every released product's inventory, purchase and sales unit matches AX, after your unit mapping.</li>
+      <li><b>Dimension groups.</b> Items tracked by batch or serial number in AX are tracked the same way in D365. A wrong tracking group is expensive to fix once stock is loaded.</li>
+      <li><b>Every column arrived.</b> Compare a sample of fields that are easy to miss, like default order settings and sales tax groups. A file column whose name doesn't match the entity field isn't loaded, and the import still succeeds.</li>
+      <li><b>A real transaction.</b> Create a purchase order, a sales order and, if you manufacture, a production order for migrated items in a test environment. Check units, prices, sites, warehouses and postings.</li>
+    </ul>
+    <p>For the full plan, see the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>. When an import fails, <a href="d365-data-import-errors.html">D365 data import errors: what they mean and how to fix them</a> explains the usual causes. Customers and vendors are covered in <a href="ax-2012-customers-vendors-to-d365.html">migrating customers and vendors from AX 2012 to D365</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Products, already mapped</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> includes ready-made AX 2012 R3 queries for products, released products, units, groups and their settings, each shaped for its D365 data entity and run in import order. If you're moving to warehouse management, the WMS add-on plans location profiles and license plates for every site. It reads AX only and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

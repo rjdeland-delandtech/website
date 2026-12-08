@@ -88,13 +88,13 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
 .logo svg { width: 32px; height: 32px; flex: none; }
 .logo b { color: var(--accent); font-weight: 700; }
 .nav { display: flex; align-items: center; gap: 6px; }
-.nav a { color: var(--muted); text-decoration: none; font-size: .94rem; font-weight: 500; padding: 8px 12px; border-radius: 8px; transition: color .15s, background .15s; }
+.nav a { white-space: nowrap; color: var(--muted); text-decoration: none; font-size: .94rem; font-weight: 500; padding: 8px 12px; border-radius: 8px; transition: color .15s, background .15s; }
 .nav a:hover { color: var(--text); background: var(--surface-2); }
 .nav a.btn { margin-left: 8px; color: var(--brand-ink); }
 .nav a.btn:hover { background: var(--brand-2); }
 .nav-toggle { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--text); width: 42px; height: 42px; cursor: pointer; padding: 0; place-items: center; }
 .nav-toggle svg { width: 20px; height: 20px; }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .nav-toggle { display: grid; }
   .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 2px; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: 10px 16px 18px; }
   .nav.open { display: flex; }

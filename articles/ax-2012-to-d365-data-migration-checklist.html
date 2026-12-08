@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AX 2012 to Dynamics 365 Data Migration Checklist | Delandtech</title>
 <meta name="description" content="A practical checklist for ERP master data migration from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations: what to set up in D365 first, the order to import data entities, cut-over balances and the checks that catch silent failures.">
+<meta name="theme-color" content="#071a33">
 <meta property="og:title" content="AX 2012 to Dynamics 365 Data Migration Checklist">
 <meta property="og:description" content="What to set up first, the order to import data entities, cut-over balances, and the checks that catch silent failures.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html">
 <meta property="og:site_name" content="Delandtech">
 <meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html">
 <script type="application/ld+json">
@@ -27,8 +31,21 @@
   "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html"
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "AX 2012 to Dynamics 365 data migration checklist" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/site.css?v=7">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
 </head>
 <body>
 <header class="site-header">
@@ -43,7 +60,7 @@
 
 <main class="page">
   <div class="wrap">
-    <p style="color:var(--muted);margin:0 0 8px">Article · December 7, 2026</p>
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 7, 2026</p>
     <h1>AX 2012 to Dynamics 365 data migration checklist</h1>
     <p class="lead">Most AX 2012 to Dynamics 365 Finance &amp; Operations projects don't fail on the big decisions. They fail on master data: an entity loaded before the setup it depends on, a column D365 quietly ignored, a journal that won't balance at cut-over. This checklist is the order we work in, and the checks that catch those problems before go-live.</p>
 
@@ -75,8 +92,8 @@
       <li><b>Groups:</b> customer and vendor groups, price and discount groups, buyer groups, item groups, item model groups, dimension and tracking groups, coverage groups.</li>
       <li><b>Units:</b> units, then standard unit conversions.</li>
       <li><b>Sites and warehouses:</b> sites, warehouses, aisles, locations.</li>
-      <li><b>Parties:</b> customers and vendors, then their postal addresses and contacts.</li>
-      <li><b>Products:</b> products, released products, product-specific unit conversions, default order settings, warehouse defaults, barcodes, category assignments, item coverage, batches, standard costs.</li>
+      <li><b>Parties:</b> customers and vendors, then their postal addresses and contacts. See <a href="ax-2012-customers-vendors-to-d365.html">migrating customers and vendors from AX 2012 to D365</a>.</li>
+      <li><b>Products:</b> products, released products, product-specific unit conversions, default order settings, warehouse defaults, barcodes, category assignments, item coverage, batches, standard costs. See <a href="ax-2012-products-to-d365.html">migrating products from AX 2012 to D365</a>.</li>
       <li><b>Manufacturing:</b> BOMs, then calendars and working times, production units, resources and resource groups, operations, routes and route versions.</li>
       <li><b>Prices and agreements:</b> sales and purchase price journals, purchase agreements.</li>
       <li><b>Cut-over:</b> license plates, open AR, open AP, on-hand inventory, open sales, purchase and production orders.</li>
@@ -133,8 +150,8 @@
         <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
       </div>
       <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
-      <div><h4>Learn</h4><ul><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
     </div>
     <div class="legal">
       <span>© 2026 Delandtech LLC. All rights reserved.</span>

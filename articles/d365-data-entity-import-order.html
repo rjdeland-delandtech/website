@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D365 Data Entity Import Order Explained | Delandtech</title>
 <meta name="description" content="Why Dynamics 365 Finance & Operations data entities must be imported in dependency order, how execution units, levels and sequence work in Data management, and a worked order for customers, vendors and products.">
+<meta name="theme-color" content="#071a33">
 <meta property="og:title" content="D365 Data Entity Import Order Explained">
 <meta property="og:description" content="Why data entities must load in dependency order, how execution units, levels and sequence work, and a worked order for customers, vendors and products.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://delandtech.com/articles/d365-data-entity-import-order.html">
 <meta property="og:site_name" content="Delandtech">
 <meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://delandtech.com/articles/d365-data-entity-import-order.html">
 <script type="application/ld+json">
@@ -27,8 +31,21 @@
   "mainEntityOfPage": "https://delandtech.com/articles/d365-data-entity-import-order.html"
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "D365 data entity import order explained" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/site.css?v=7">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
 </head>
 <body>
 <header class="site-header">
@@ -43,7 +60,7 @@
 
 <main class="page">
   <div class="wrap">
-    <p style="color:var(--muted);margin:0 0 8px">Article · December 7, 2026</p>
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 7, 2026</p>
     <h1>D365 data entity import order explained</h1>
     <p class="lead">In Dynamics 365 Finance &amp; Operations, the order you import data entities in matters as much as the data itself. Load a customer before its customer group exists and the record fails. Load released products before their units and you get errors that point nowhere near the real cause. This article explains why the order matters, how Data management lets you control it, and how to work out the right order for your own entities.</p>
 
@@ -111,7 +128,7 @@
       <li>BOMs, then resources, operations and routes.</li>
       <li>Sales and purchase price journals and trade agreements.</li>
     </ol>
-    <p>Open balances and open orders come last, after a final reload of anything that changed in AX since the first pass, such as new main accounts, customers or items. Our <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a> has the full order, including manufacturing and cut-over.</p>
+    <p>Open balances and open orders come last, after a final reload of anything that changed in AX since the first pass, such as new main accounts, customers or items. Our <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a> has the full order, including manufacturing and cut-over. The details for each family are in <a href="ax-2012-customers-vendors-to-d365.html">migrating customers and vendors</a> and <a href="ax-2012-products-to-d365.html">migrating products</a>.</p>
 
     <h2>Traps that look like ordering problems</h2>
     <ul>
@@ -121,6 +138,8 @@
       <li><b>Parallel import.</b> Some entities with their own import logic, Microsoft names Vendors V2 as one, must run with an import task count of 1. Split them across threads and you get failures that come and go between runs.</li>
       <li><b>Entity versions.</b> Microsoft adds new versions of entities (V2, V3) with different field names. A template built against one version won't map cleanly to another, so check which version your target environment uses.</li>
     </ul>
+
+    <p>For what the common error messages really mean, see <a href="d365-data-import-errors.html">D365 data import errors: what they mean and how to fix them</a>.</p>
 
     <h2>Working out the order for your own entities</h2>
     <ol>
@@ -150,8 +169,8 @@
         <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
       </div>
       <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
-      <div><h4>Learn</h4><ul><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
     </div>
     <div class="legal">
       <span>© 2026 Delandtech LLC. All rights reserved.</span>

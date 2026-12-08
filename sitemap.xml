@@ -5,11 +5,27 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
+    <loc>https://delandtech.com/articles/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://delandtech.com/privacy.html</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</loc>
+    <loc>https://delandtech.com/articles/d365-data-import-errors.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://delandtech.com/articles/ax-2012-products-to-d365.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://delandtech.com/articles/d365-data-entity-import-order.html</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
@@ -17,7 +33,7 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://delandtech.com/articles/d365-data-entity-import-order.html</loc>
+    <loc>https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>

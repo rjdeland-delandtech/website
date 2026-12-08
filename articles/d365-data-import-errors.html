@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D365 Data Import Errors: What They Mean and How to Fix Them | Delandtech</title>
+<meta name="description" content="The Dynamics 365 Finance & Operations data import errors that come up in every migration, what each one really means, and how to fix it: file and mapping errors, staging errors, missing references and threading.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="D365 Data Import Errors: What They Mean and How to Fix Them">
+<meta property="og:description" content="File and mapping errors, staging errors, missing references and threading problems in Data management, and how to find the real cause.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/d365-data-import-errors.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance & Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/d365-data-import-errors.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "D365 data import errors: what they mean and how to fix them",
+  "description": "File and mapping errors, staging errors, missing references and threading problems in Data management, and how to find the real cause.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/d365-data-import-errors.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "D365 data import errors: what they mean and how to fix them" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 7, 2026</p>
+    <h1>D365 data import errors: what they mean and how to fix them</h1>
+    <p class="lead">Every Dynamics 365 Finance &amp; Operations data migration produces import errors. Most of them come from a short list of causes, and the message on screen often describes a symptom rather than the cause. This article sorts the common errors by where in the import they happen, explains what each one usually means, and shows how to find the real problem fast.</p>
+
+    <h2>First, know which stage failed</h2>
+    <p>An import in the Data management workspace runs in three stages, and each stage fails in its own way:</p>
+    <ol>
+      <li><b>Reading the file.</b> D365 reads your file and maps its columns to the entity's staging table. Errors here are about the file itself: format, headers, delimiters and mapping.</li>
+      <li><b>Loading staging.</b> Rows are written to the staging table. Errors here are about the values in each row: types, dates, enums, duplicates and required fields.</li>
+      <li><b>Copying to target.</b> Each staging row is validated and written to the real tables, using the same business logic a user triggers on the form. Errors here are about the data's relationships: missing parent records, number sequences, dimensions and business rules.</li>
+    </ol>
+    <p>The job's <b>execution details</b> show the staged record count and the target record count for each entity. If staging is zero, the problem is in the file. If staging is full but the target is short, the problem is in the data or the setup. From the execution details you can open the <b>execution log</b> and view the staging data, including the error on each failed row.</p>
+
+    <h2>File and mapping errors</h2>
+    <ul>
+      <li><b>"The header row is missing."</b> (FF004) The file has no header row, or has a blank line before it. Every file needs one header row of column names, with no blank lines anywhere.</li>
+      <li><b>Rows skipped because of a format error</b> (DMF2050). Usually an unterminated quote, a blank line or a row with a different number of columns than the header. A text field containing the delimiter or a line break, such as an address or a note, is the usual culprit. Quote text fields when you build the file.</li>
+      <li><b>Column delimiter not found</b> (DMF1999). The file's delimiter doesn't match the source data format on the project. Don't change the built-in formats. Add a new format if you need a different delimiter.</li>
+      <li><b>"There are fields, which aren't mapped to Entity &lt;name&gt;".</b> Microsoft lists this one for fixed-width files exported without a header row. More generally, it means the mapping expects a column that the file doesn't name.</li>
+      <li><b>Mapped field not in the file</b> (DMF2060, DMF2025). The project's mapping refers to a column the file doesn't have. This happens when a template changes after the project was created. Regenerate the mapping, or put the column back.</li>
+      <li><b>Unicode text arriving as question marks</b> (DMF1957). Names and addresses with accented or non-Latin characters need a Unicode format. Use one of the formats whose name ends in "-Unicode", or XML.</li>
+    </ul>
+    <p>The most expensive mapping problem produces no error at all. Data management maps file columns to staging fields <b>by name</b>. If a column's name doesn't match a field, it simply isn't mapped, the import succeeds, and that column's data never arrives. A file with <code>CustGroup</code> instead of <code>CUSTOMERGROUPID</code>, or a field renamed between entity versions, loads without complaint. Compare every file's column names with the entity's fields before you load, and check the mapping on the project, not just the job status.</p>
+
+    <h3>Avoid Excel for migration files</h3>
+    <p>Microsoft's own list of known limitations explains why Excel causes trouble. The Excel driver guesses each column's type from the first rows, so later values can be truncated or ignored. Values over 255 characters are truncated on export. Only one job can use Excel at a time, and others wait, then fail. Use CSV for every migration file. Keep Excel for looking at data, not for loading it.</p>
+
+    <h2>Staging errors</h2>
+    <ul>
+      <li><b>"The column in entity has incorrect data. Please correct the data and try the import again."</b> A required column is empty or null, or a key value is duplicated. The entity's required fields are marked with a red asterisk in the mapping view.</li>
+      <li><b>Duplicate key</b> (DMF1959, DMF2057). Two rows in the file share the entity's key, such as the same customer account twice. Common when a source query joins to a table with more than one row per record, like addresses or translations. Fix the extract so each key appears once.</li>
+      <li><b>Invalid date or time</b> (DMF2016). The date format in the file doesn't match the format the project expects, or the value isn't a real date. AX 2012 stores "no date" as 1900-01-01, which you should usually send as blank.</li>
+      <li><b>Invalid enum value</b> (DMF1958). The file holds a value the field doesn't accept. AX 2012 extracts often carry enum numbers (0, 1, 2) where D365 expects the name, or the other way round. Check what the entity expects and convert in the extract.</li>
+      <li><b>Invalid data in a column</b> (DMF2018). Too many or too few values in a row, a number too large for the field, or the wrong type. Look for thousands separators and currency symbols in amounts.</li>
+      <li><b>Text cut short.</b> Long values can be truncated on import because the reader samples the first rows to size the column. If a long note or description loses its end, move the longest values to the top of the file or load them in a separate pass.</li>
+    </ul>
+
+    <h2>Target errors: the data's relationships</h2>
+    <p>These are the errors you'll see most, and the ones where the message misleads most often.</p>
+    <ul>
+      <li><b>"The value 'X' in field 'Y' is not found in the relationship table 'Z'."</b> The row refers to a record that doesn't exist in this legal entity: a customer group, a unit, a tax group, a warehouse. Either the parent wasn't loaded yet, it was loaded into another company, or the code differs (case, spaces, a renamed code). This is almost always an import order problem. See <a href="d365-data-entity-import-order.html">D365 data entity import order explained</a>.</li>
+      <li><b>"Field 'Y' must be filled in."</b> A field that's optional in the file is required by the form's business logic, often because of a parameter or a group's setup. The fix is either the value or the setup, not the file format.</li>
+      <li><b>"Number sequence isn't set."</b> The entity tries to assign a number and the number sequence reference isn't set up for this legal entity. Set up the reference, or supply the number in the file and allow manual numbers on the sequence while you migrate.</li>
+      <li><b>Financial dimension errors.</b> Default dimensions arrive as one text value, segments in the order set by the dimension format for integrating applications. A value that doesn't exist, a segment in the wrong position, or the wrong delimiter fails the row. In AX 2012, a default dimension is a record ID, so it must be converted to display values in the extract.</li>
+      <li><b>One error, thousands of rows.</b> When a single missing setup record, such as a customer group, fails every row that uses it, the log shows the same error thousands of times. Group the errors by message and value before you fix anything. The list is usually much shorter than it looks.</li>
+    </ul>
+
+    <h2>Threading and timing errors</h2>
+    <ul>
+      <li><b>Failures that come and go between runs.</b> Some entities, Microsoft names Vendors V2, run their own import logic during staging and don't support parallel import. Their <b>Import task count</b> must be 1. Customers V3 is documented as single-threaded too. Parallel tasks on these entities produce errors that change from run to run.</li>
+      <li><b>Deadlocks</b> (DMF1996). Two imports into the same project at once. Run one job per project at a time.</li>
+      <li><b>Update conflicts on recurring imports.</b> The same record appears in more than one file processed in parallel. Keep each record in one file, or process messages in sequence.</li>
+      <li><b>Service unavailable</b> (DMF042, DMF2045, DMF2048). Often transient, for example during servicing. Wait and retry before you change anything.</li>
+    </ul>
+
+    <h2>A routine that finds the cause fast</h2>
+    <ol>
+      <li><b>Check the counts.</b> File rows, staged records and target records. The first count that's short tells you which stage failed.</li>
+      <li><b>Read the first error, not the last.</b> Later errors are often caused by the first one.</li>
+      <li><b>Group errors by message and value.</b> Export the staging errors and count them. Ten distinct problems look like ten thousand failed rows.</li>
+      <li><b>Fix the cause at the source.</b> Correct the extract or the setup, not individual rows in staging. Rows fixed by hand in staging aren't fixed in the next test load or at cut-over.</li>
+      <li><b>Rerun the step, then check the target.</b> Compare record counts and a few totals with AX, such as customers per group or items per item group. A clean log isn't proof that every column arrived.</li>
+    </ol>
+    <p>Microsoft keeps a full list of error codes and known limitations in <a href="https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/data-entities/dm-error-descriptions" rel="noopener">Data management error descriptions and known limitations</a>. For the step-by-step plan around these imports, see the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Catch them before they load</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> checks every file's columns against the D365 entity before it loads, so unmapped columns are caught before the import, not after. Its ready-made AX 2012 R3 queries run in dependency order, and it reads AX only and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating Customers and Vendors from AX 2012 to D365 | Delandtech</title>
+<meta name="description" content="How to move customers and vendors from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations: the AX tables behind them, the global address book, addresses, contacts, bank accounts, financial dimensions and the order to load them.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating Customers and Vendors from AX 2012 to D365">
+<meta property="og:description" content="The AX tables behind customers and vendors, the global address book, addresses, contacts, bank accounts, dimensions and the order to load them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance & Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating customers and vendors from AX 2012 to D365",
+  "description": "The AX tables behind customers and vendors, the global address book, addresses, contacts, bank accounts, dimensions and the order to load them.",
+  "datePublished": "2026-12-07",
+  "dateModified": "2026-12-07",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-customers-vendors-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating customers and vendors from AX 2012 to D365" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 7, 2026</p>
+    <h1>Migrating customers and vendors from AX 2012 to D365</h1>
+    <p class="lead">Customers and vendors are usually the first master data a migration loads, and the first place it goes wrong. A customer in AX 2012 isn't one record. It's a party in the global address book, a customer account per legal entity, addresses with roles and dates, contact information, contact persons, bank accounts and default financial dimensions. This article walks through where each piece lives in AX 2012 R3, how it maps to Dynamics 365 Finance &amp; Operations, and the order to load it.</p>
+
+    <h2>Where the data lives in AX 2012</h2>
+    <p>AX 2012 split the old customer and vendor tables into a shared party model. For a migration, these are the tables that matter:</p>
+    <ul>
+      <li><b>CustTable and VendTable:</b> the account in each legal entity (<code>DataAreaId</code>). Account number, group, currency, terms and method of payment, sales tax group, invoice account, credit limit, blocked status and the default dimension.</li>
+      <li><b>DirPartyTable</b>, with <b>DirOrganization</b> and <b>DirPerson</b>: the party behind the account, shared across legal entities. Its name, and whether it's an organization or a person. A person's name parts are in <b>DirPersonName</b>.</li>
+      <li><b>DirPartyLocation</b> and <b>LogisticsPostalAddress:</b> the party's addresses. Each address has a <code>ValidFrom</code> and <code>ValidTo</code>, and roles such as Business, Delivery and Invoice in <b>DirPartyLocationRole</b>.</li>
+      <li><b>LogisticsElectronicAddress:</b> phone numbers, email addresses and URLs, each with a type and a primary flag.</li>
+      <li><b>ContactPerson:</b> contact persons, who are parties of their own, linked to the customer or vendor.</li>
+      <li><b>CustBankAccount and VendBankAccount:</b> bank details.</li>
+      <li><b>DimensionAttributeValueSet:</b> the default financial dimensions, which the account refers to by record ID.</li>
+    </ul>
+    <p>D365 Finance &amp; Operations uses the same party model, which helps. The data entities flatten it again: the <b>Customers V3</b> and <b>Vendors V2</b> entities take the account, the party name and a primary address in one row, and separate entities handle extra addresses, contact information, contact persons and bank accounts.</p>
+
+    <h2>Decide these before you extract</h2>
+
+    <h3>Which accounts to move</h3>
+    <p>Most AX 2012 systems hold years of customers and vendors nobody uses. Agree a rule with finance and purchasing, for example no transactions in three years, no open balance and no open orders. Decide what to do with blocked accounts and one-time customers. Every account you leave behind is one less to clean, load and check.</p>
+
+    <h3>Account numbers</h3>
+    <p>Keeping the AX account numbers is almost always right: people know them, and they're printed on years of documents. Supply the account number in the file, and make sure the customer and vendor number sequences in D365 allow it, at least while you migrate. If D365 is set to assign numbers and the sequence reference isn't set up, the import fails with "Number sequence isn't set."</p>
+
+    <h3>Parties shared between customers and vendors</h3>
+    <p>In AX 2012, one party can be both a customer and a vendor, or a customer in several legal entities. If you load each account separately without saying which party it belongs to, D365 creates a new party for each, and the global address book fills with duplicates. Decide whether shared parties matter to you. If they do, carry the AX party number through, check how your entity version treats an existing party number, and prove it in a sandbox before the real load.</p>
+
+    <h3>Which addresses</h3>
+    <p>Addresses in AX 2012 are date-effective. An address that changed keeps its old version with a <code>ValidTo</code> in the past. Extract only addresses valid today, or every customer who ever moved arrives with two addresses. Keep the roles (Business, Delivery, Invoice), the primary flag and the description, because order and invoice defaults depend on them.</p>
+
+    <h2>Mapping the fields</h2>
+    <ul>
+      <li><b>Party type and name.</b> Customers V3 has a party type field, Organization or Person. Organizations need an organization name. Persons need a first, middle or last name, from DirPersonName. Don't send a person's full name as an organization name: searches, salutations and duplicate checks all depend on the split.</li>
+      <li><b>Groups and codes.</b> Customer group, vendor group, terms of payment, method of payment, sales tax group, delivery terms and mode, currency. These are codes that must already exist in the D365 legal entity, spelled exactly the same. If the codes are being renamed, map old to new in the extract, not by hand in the files.</li>
+      <li><b>Address fields.</b> Country or region, state, county, city and ZIP code are lookups in D365 address setup. A state code that isn't set up for the country fails the row. Load address setup first, and check AX for free-text values that never matched a setup record.</li>
+      <li><b>Default dimensions.</b> AX stores a record ID. D365 entities take a single text value with the segments in the order set by the dimension format for integrating applications. Convert the record ID to display values in the extract, and check that every value exists and is active in D365.</li>
+      <li><b>Invoice account.</b> A customer can invoice to another customer. That other customer must already exist, so load the invoice account in a second pass, after all customers are in.</li>
+      <li><b>US tax fields.</b> For US vendors, 1099 settings and tax ID numbers need to come across if you report 1099s from D365. Tax IDs and bank details are sensitive: keep the files somewhere access-controlled, and delete working copies when the migration is done.</li>
+    </ul>
+
+    <h2>The load order</h2>
+    <ol>
+      <li><b>Address setup:</b> countries and regions, states, counties, cities and ZIP codes, if you use them.</li>
+      <li><b>Financial setup:</b> financial dimensions and values, terms of payment, methods of payment, sales tax groups, currencies.</li>
+      <li><b>Groups:</b> customer groups and vendor groups, then price, discount and other groups the accounts use.</li>
+      <li><b>Customers and vendors,</b> with their primary address. Set the import task count to 1 for Vendors V2: Microsoft documents that it doesn't support parallel import. Customers V3 is documented as single-threaded too.</li>
+      <li><b>Additional addresses</b> with their roles.</li>
+      <li><b>Contact information:</b> phones, emails and URLs.</li>
+      <li><b>Contact persons,</b> then their contact information.</li>
+      <li><b>Bank accounts,</b> then update the accounts that use a default bank account.</li>
+      <li><b>Second pass:</b> invoice accounts and anything else that points at another customer or vendor.</li>
+    </ol>
+    <p>Open balances come much later, at cut-over, after the accounts have been reloaded with any changes made in AX since the first load. Our <a href="d365-data-entity-import-order.html">D365 data entity import order explained</a> covers how to set this order up in an import project.</p>
+
+    <h2>Checks after each load</h2>
+    <ul>
+      <li><b>Counts by legal entity and group.</b> Customers per customer group and vendors per vendor group, in AX and in D365. A short group points straight at the problem.</li>
+      <li><b>Addresses per account.</b> Most accounts should have the same number of addresses in both systems. Accounts with more in D365 usually mean expired addresses came across.</li>
+      <li><b>Every column arrived.</b> Pick a few fields that are easy to miss, like credit limit, sales tax group and default dimensions, and compare them across a sample. A column whose name doesn't match the entity field doesn't load, and the import still succeeds.</li>
+      <li><b>Duplicate parties.</b> Search the global address book for names that now appear twice.</li>
+      <li><b>A real transaction.</b> Create a sales order and a purchase order for a migrated account in a test environment, and check that defaults, address, tax and dimensions come through right.</li>
+    </ul>
+    <p>For the rest of the plan, see the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>. When an import fails, <a href="d365-data-import-errors.html">D365 data import errors: what they mean and how to fix them</a> explains the usual causes.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Customers and vendors, already mapped</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> includes ready-made AX 2012 R3 queries for customers, vendors, addresses, contacts and their setup, each shaped for its D365 data entity and run in import order. It checks every file's columns before loading, reads AX only and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>
