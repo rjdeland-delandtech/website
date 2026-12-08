@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://delandtech.com/articles/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://delandtech.com/privacy.html</loc>
@@ -35,5 +35,9 @@
   <url>
     <loc>https://delandtech.com/articles/ax-2012-to-d365-data-migration-checklist.html</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>

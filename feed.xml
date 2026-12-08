@@ -6,7 +6,14 @@
   <atom:link href="https://delandtech.com/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Practical articles on moving master data from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations.</description>
   <language>en-us</language>
-  <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 08 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Migrating open AR and AP from AX 2012 to D365 at cut-over</title>
+    <link>https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html</guid>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Open items, not balances: which AX tables to read, which D365 entities to load, how to keep the ledger from counting twice, and how to prove AR and AP tie out.</description>
+  </item>
   <item>
     <title>D365 data import errors: what they mean and how to fix them</title>
     <link>https://delandtech.com/articles/d365-data-import-errors.html</link>

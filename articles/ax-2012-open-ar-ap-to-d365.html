@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating Open AR and AP from AX 2012 to D365 at Cut-Over | Delandtech</title>
+<meta name="description" content="How to move open customer and vendor transactions from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations at cut-over: open items vs. balances, which entities to use, offset accounts, currencies, sales tax and the checks that prove it tied out.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating Open AR and AP from AX 2012 to D365 at Cut-Over">
+<meta property="og:description" content="Open items, not balances: which AX tables to read, which D365 entities to load, how to keep the ledger from counting twice, and how to prove AR and AP tie out.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating open AR and AP from AX 2012 to D365 at cut-over",
+  "description": "Open items, not balances: which AX tables to read, which D365 entities to load, how to keep the ledger from counting twice, and how to prove AR and AP tie out.",
+  "datePublished": "2026-12-08",
+  "dateModified": "2026-12-08",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating open AR and AP from AX 2012 to D365 at cut-over" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 8, 2026</p>
+    <h1>Migrating open AR and AP from AX 2012 to D365 at cut-over</h1>
+    <p class="lead">Master data can be loaded weeks before go-live and reloaded as often as you like. Open receivables and payables can't. They're loaded once, at cut-over, under time pressure, and finance will check every cent. This article explains how to move open customer and vendor transactions from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations so that collections, payments and aging work on day one, and the ledger doesn't count the same money twice.</p>
+
+    <h2>Open items, not balances</h2>
+    <p>The tempting shortcut is one line per customer for the total they owe. Don't. A single balance line can't be aged, can't be matched against the payment that arrives next week, and loses the invoice number your customer will quote when they call. Load <b>one line per open transaction</b> instead: every unpaid invoice, every unapplied payment or credit note, each with its own invoice number, document date, due date and remaining amount.</p>
+    <p>Partly paid invoices come across for the <b>amount still open</b>, not the original invoice amount. The payments that already settled part of them stay behind in AX.</p>
+
+    <h2>Where the data lives in AX 2012</h2>
+    <ul>
+      <li><b>CustTransOpen and VendTransOpen:</b> one row for each transaction that still has an open amount. <code>AmountCur</code> is the remaining amount in the transaction currency, with the due date and cash discount date as they stand now.</li>
+      <li><b>CustTrans and VendTrans:</b> the transaction itself, joined on <code>RefRecId</code>. Invoice number, voucher, transaction date, document date, currency, method of payment, payment specification, posting profile and, for vendors, the approval.</li>
+      <li><b>CustTable and VendTable:</b> the customer or vendor group, needed to find the posting profile's summary account. Vendor terms of payment also come from here, because AX doesn't keep terms per transaction.</li>
+      <li><b>CustLedgerAccounts and VendLedgerAccounts:</b> the posting profiles. Each profile gives the AR or AP summary account for a single account, a group, or all accounts, and that's the order to look them up in.</li>
+    </ul>
+    <p>Filter to the legal entity and partition, take only rows where the open amount isn't zero, and only transactions dated on or before the cut-over date. Anything posted in AX after that date belongs to D365.</p>
+
+    <h2>Which D365 entities to use</h2>
+    <ul>
+      <li><b>Open AR:</b> the <b>General journal</b> entity, with account type Customer on each line. Create the general journal in D365 first, then give its journal number and journal name on every line.</li>
+      <li><b>Open AP:</b> the <b>Vendor invoice journal line</b> entity, into a journal created under <i>Accounts payable &gt; Invoices &gt; Invoice journal</i>. A vendor payment journal is refused. D365 needs an invoice number on every line, so where AX left it blank, use the AX voucher.</li>
+    </ul>
+    <p>Carry the original <b>invoice number</b>, <b>document date</b>, <b>due date</b>, <b>cash discount code and date</b>, <b>method of payment</b> and <b>posting profile</b>. Date every line on the cut-over date, give every line its own voucher, and put the AX voucher and transaction date in the line text so anyone can trace a line back to AX.</p>
+
+    <h2>Don't count the money twice</h2>
+    <p>This is where most first attempts go wrong. The AR and AP control accounts already arrive in D365 with the <b>opening trial balance</b>. If the open-item journals post against a real balance sheet account as well, receivables and payables end up doubled in the ledger.</p>
+    <p>The fix is to set each line's <b>offset account to the AR or AP summary account</b> from the transaction's AX posting profile, mapped to its D365 main account. Each line then debits and credits the same control account: the customer or vendor subledger fills up with open items, and the general ledger moves by zero. The trial balance stays the single source of the control account balance.</p>
+    <p>Some teams use a temporary clearing account instead, and make sure it nets to zero after both the trial balance and the open items are posted. Either way works. The point is to decide before the first test load, and to have finance agree in writing.</p>
+
+    <h2>Details that fail the load</h2>
+    <ul>
+      <li><b>Ledger account format.</b> The offset account is text in D365's <i>format for data entities</i>: the main account, then one segment per financial dimension in that format, for example <code>1210---</code> for three empty segments. A wrong segment count gives "The number of dimension values specified ... is different from the number set up in the active format for data entities." A hyphen inside a main account number has to be escaped with a backslash.</li>
+      <li><b>Customers and vendors must exist.</b> Load and reload master data first, after the final changes in AX. A missing account fails its line.</li>
+      <li><b>Empty AX dates.</b> AX stores an empty date as 1900-01-01. Send blanks instead, and fall back to the transaction date when the document date is empty.</li>
+      <li><b>Approver.</b> Vendor invoice lines can carry the approving worker's personnel number. If workers aren't migrated yet, leave the column out instead of failing every line.</li>
+      <li><b>Load once.</b> Running the import again adds every line again. If a test load goes wrong, delete the journal in D365 and start over with a new one.</li>
+    </ul>
+
+    <h2>Check before you post</h2>
+    <ul>
+      <li><b>Sales tax.</b> The tax on these invoices was already posted in AX. D365 can fill in a vendor's default sales tax group on lines that have none. Clear it before posting, or D365 calculates tax a second time.</li>
+      <li><b>Cash discounts.</b> D365 can also fill in the vendor's default cash discount. Make sure only the discounts that were really still available came across, with their AX discount dates.</li>
+      <li><b>Currencies.</b> Lines load in the transaction currency, and D365 converts them at its own exchange rate for the cut-over date. Foreign-currency items can therefore differ slightly from AX's accounting-currency amount. Agree with finance which rates to load for the cut-over date and how to book any difference.</li>
+      <li><b>Totals.</b> Before posting, compare the journal totals per currency with the AX open-item totals for the same cut-over date.</li>
+    </ul>
+
+    <h2>Prove it tied out</h2>
+    <ol>
+      <li><b>Per account:</b> the open amount for each customer and vendor in D365 matches AX. Export both and compare by account number, not just in total.</li>
+      <li><b>Aging:</b> run the aged balance report in D365 and the matching report in AX on the cut-over date. The buckets should agree, because the due dates came across.</li>
+      <li><b>Control accounts:</b> the subledger total in D365 equals the AR and AP control account balances from the opening trial balance.</li>
+      <li><b>Ledger impact:</b> the posted journals moved the general ledger by zero, or the clearing account is back to zero.</li>
+      <li><b>A real settlement:</b> record a payment against a migrated invoice in D365 and settle it. If that works, collections and payments are ready for day one.</li>
+    </ol>
+    <p>Open balances are the last step before go-live. For where they fit in the full plan, see the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>. For loading the customers and vendors they depend on, see <a href="ax-2012-customers-vendors-to-d365.html">Migrating customers and vendors from AX 2012 to D365</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Open AR and AP, ready at cut-over</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> includes ready-made AX 2012 R3 queries for open AR and open AP: one line per open transaction, dated on your cut-over date, with the summary account from each posting profile as the offset and the ledger account written in D365's format for data entities. It checks every file's columns before loading, reads AX only and never deletes anything. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data, or <a href="../index.html#contact">ask for a free 10-day evaluation license</a> and try it on your own sandbox first.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-open-ar-ap-to-d365.html">Open AR and AP at cut-over</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>
