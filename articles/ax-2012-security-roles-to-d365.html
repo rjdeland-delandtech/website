@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating AX 2012 Security Roles to D365: Start From What People Actually Do | Delandtech</title>
+<meta name="description" content="How to move security from Dynamics AX 2012 R3 to Dynamics 365 Finance & Operations: why copying AX roles fails, what usage evidence AX keeps, how to design roles per group of users, and how to keep license costs in view.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating AX 2012 Security Roles to D365">
+<meta property="og:description" content="Why copying AX roles one for one fails, what AX can tell you about how people really work, and how to design D365 roles that fit the job and the license.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-security-roles-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-security-roles-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating AX 2012 security roles to D365: start from what people actually do",
+  "description": "Why copying AX roles one for one fails, what AX can tell you about how people really work, and how to design D365 roles that fit the job and the license.",
+  "datePublished": "2026-12-10",
+  "dateModified": "2026-12-10",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-security-roles-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating AX 2012 security roles to D365: start from what people actually do" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 10, 2026</p>
+    <h1>Migrating AX 2012 security roles to D365: start from what people actually do</h1>
+    <p class="lead">Security is the part of an AX 2012 to Dynamics 365 Finance &amp; Operations project that everyone leaves until last, then rushes. The usual shortcut is to copy each AX role into D365 and assign people the same roles they had. It feels safe, and it causes trouble: roles that no longer fit, users who can't post on day one, and license bills higher than anyone planned. This article explains a better starting point: the evidence AX already holds about how each person really works.</p>
+
+    <h2>Why copying AX roles one for one doesn't work</h2>
+    <ul>
+      <li><b>AX role assignments have drifted.</b> Over ten years of AX, people change jobs and keep their old roles. Broad roles get handed out to fix one urgent access problem, and nobody takes them back. A one-for-one copy carries all of that into the new system.</li>
+      <li><b>D365 isn't AX with a new screen.</b> The security model is familiar (roles made of duties, duties made of privileges, privileges granting access to menu items), but many standard roles, duties and menu items were renamed, split or merged. Custom AX objects don't exist in D365 at all unless they were rebuilt.</li>
+      <li><b>Licenses follow security.</b> In D365, every menu item carries a license level, and a user needs the highest license that any of their roles requires. Copy a broad AX role and you may find that everyone who holds it needs the most expensive license, even if they only ever look up orders.</li>
+    </ul>
+
+    <h2>What AX can tell you about how people work</h2>
+    <p>AX 2012 R3 keeps more usage evidence than most teams realize. Read it from a copy of the AX database, read-only, and you get a picture of real work rather than old assignments:</p>
+    <ul>
+      <li><b>Who signs in, and how often:</b> <code>SysUserLog</code> records each session. Someone who signed in three times last year is not a regular user, whatever their roles say.</li>
+      <li><b>Which forms each person opens:</b> <code>SysLastValue</code> keeps each user's saved settings per form, which shows the forms they actually use.</li>
+      <li><b>Which records they create and change:</b> on tables that record <code>CreatedBy</code> and <code>ModifiedBy</code>, counting rows per user shows who maintains customers, posts journals or releases production orders. Not every table records these fields, and some are very large, so scan one table at a time, outside business hours or on a copy.</li>
+      <li><b>Their current roles:</b> <code>SecurityUserRole</code> lists each user's role assignments, and the model store expands each role into its duties, privileges and menu items.</li>
+      <li><b>Their job:</b> AX HR data, or an export from Active Directory or your HR system, gives each person a job title and department.</li>
+    </ul>
+    <p>Pick a usage window long enough to include month-end and year-end, usually the last twelve months.</p>
+
+    <h2>Group people, then design one role per group</h2>
+    <p>Designing a role for every individual doesn't scale, and copying AX roles brings the old problems along. The middle ground is a role per group of people who do the same job:</p>
+    <ol>
+      <li><b>Group by job.</b> Start from job title, or title and department. Expect to merge: raw titles from AD or HR are inconsistent, and the first pass usually produces far more groups than you want.</li>
+      <li><b>Design for the regular users.</b> Base each group's role on the people who sign in on a good share of business days. Occasional users shouldn't widen the role for everyone. Give them an extra role, or handle them as exceptions.</li>
+      <li><b>Turn usage into needs.</b> Each form used and each table edited becomes a need, matched to D365 by menu item. Leave out what every user already gets through the <b>System user</b> role.</li>
+      <li><b>Build from standard pieces.</b> Cover the needs with standard D365 roles first, then duties, then individual privileges, choosing the narrowest piece that does the job. A role built from standard pieces is easier to explain to auditors and survives Microsoft's updates better than one built from scratch.</li>
+      <li><b>List the gaps.</b> Anything that has no D365 equivalent, such as a custom AX form, goes on a list for the functional team to decide, rather than being quietly dropped.</li>
+    </ol>
+
+    <h2>Keep the license line in view</h2>
+    <p>D365 F&amp;O user licenses come in tiers: Team Members for light use, Activity for operational work, and the full Operations, Finance or Supply Chain Management licenses for everything else. Because the highest license among a user's privileges decides what they need, a single privilege can move a whole group up a tier.</p>
+    <p>So design each role to stay at the lowest license that covers the group's real work, and list separately the activity that only a higher-licensed privilege covers. Then decide, person by person, who really needs it. That decision is far cheaper before go-live than after the first true-up.</p>
+
+    <h2>Load it, then test it with real people</h2>
+    <ul>
+      <li><b>Roles:</b> custom roles can be built in <i>System administration &gt; Security &gt; Security configuration</i>, or loaded through Data management with the <b>Security role metadata customizations</b> entity. Give each role a stable identity, so loading a revised design updates the same role instead of creating a second one.</li>
+      <li><b>User assignments:</b> the <b>Security user role association</b> entity assigns roles to users. Users must exist in D365 first, so match AX users to D365 users by user ID or alias, and review anyone who doesn't match.</li>
+      <li><b>Test in a sandbox:</b> have someone from each group run their normal day, including month-end tasks, under their new role. Fix access gaps there, not in production.</li>
+      <li><b>Segregation of duties:</b> review D365's segregation of duties rules before go-live, and keep system administration in its own small group.</li>
+    </ul>
+
+    <h2>A short checklist</h2>
+    <ol>
+      <li>Read users, roles, sign-ins, forms used and record activity from a read-only copy of AX.</li>
+      <li>Add job titles from AD or HR, and group people by job.</li>
+      <li>Design one role per group, for its regular users, from standard D365 pieces.</li>
+      <li>Check each role's license level, and list what pushes it higher.</li>
+      <li>List the gaps: AX objects with no D365 equivalent.</li>
+      <li>Load the roles and assignments into a sandbox, and test with real people.</li>
+    </ol>
+    <p>Security usually comes after the master data it protects. For where it fits in the full plan, see the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Security roles, designed from real usage</h3>
+      <p>The <a href="../index.html#security">Security Role Design add-on</a> for the <a href="../index.html">ERP Master Data Migration Assistant</a> does this work for you. It reads AX users, roles, sign-ins, forms used and record activity, suggests groups by job title, designs one D365 role per group from standard roles, duties and privileges, and lists what would need a higher license. It writes a review workbook, a security roles package and a user role assignment file, and never changes AX or D365 on its own. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data, or <a href="../index.html#contact">ask for a free 10-day evaluation license</a> and try it on your own sandbox first.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li><li><a href="../partners.html">For partners</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-open-ar-ap-to-d365.html">Open AR and AP at cut-over</a></li><li><a href="ax-2012-security-roles-to-d365.html">Security roles: AX 2012 to D365</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

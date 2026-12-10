@@ -6,7 +6,14 @@
   <atom:link href="https://delandtech.com/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Practical articles on moving master data from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations.</description>
   <language>en-us</language>
-  <lastBuildDate>Tue, 08 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Migrating AX 2012 security roles to D365: start from what people actually do</title>
+    <link>https://delandtech.com/articles/ax-2012-security-roles-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-security-roles-to-d365.html</guid>
+    <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Why copying AX roles one for one fails, what AX can tell you about how people really work, and how to design D365 roles that fit the job and the license.</description>
+  </item>
   <item>
     <title>Migrating open AR and AP from AX 2012 to D365 at cut-over</title>
     <link>https://delandtech.com/articles/ax-2012-open-ar-ap-to-d365.html</link>
