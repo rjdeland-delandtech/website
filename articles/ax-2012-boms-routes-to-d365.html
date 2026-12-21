@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating AX 2012 BOMs and Routes to D365 | Delandtech</title>
+<meta name="description" content="How to move bills of materials, routes and production resources from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations: what to clean up, the production set-up that comes first, the load order, and how to prove D365 builds and costs the same.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating BOMs and routes from AX 2012 to D365">
+<meta property="og:description" content="What to clean up, the production set-up D365 needs first, the order to load BOMs and routes, and how to prove D365 builds and costs your products the way AX did.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-boms-routes-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-boms-routes-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating bills of materials and routes from AX 2012 to D365",
+  "description": "What to clean up, the production set-up D365 needs first, the order to load BOMs and routes, and how to prove D365 builds and costs your products the way AX did.",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-boms-routes-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating bills of materials and routes from AX 2012 to D365" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 21, 2026</p>
+    <h1>Migrating bills of materials and routes from AX 2012 to D365</h1>
+    <p class="lead">For a manufacturer, bills of materials and routes are what make Dynamics 365 Finance &amp; Operations able to plan, cost and build anything. They're also some of the most connected data in the system: a route needs resources, resources need calendars and sites, and BOMs need every component released first. Here is what has to be in place, the order to load it in, and how to check that D365 builds and costs your products the way AX did.</p>
+
+    <h2>Clean up before you move</h2>
+    <ul>
+      <li><b>Decide which versions to bring.</b> Ten years of AX leaves expired BOM and route versions, prototypes and items nobody makes any more. Most teams bring active and future versions and leave the rest in AX.</li>
+      <li><b>Leave out routes no item uses.</b> A route with no route version attached to an item has nothing to do in D365.</li>
+      <li><b>Check approvals.</b> AX allows an approved version without an approver. D365 names approvers as workers, so either load workers first or leave the approver blank.</li>
+      <li><b>Fix odd line numbers.</b> AX happily stores BOM line numbers such as 1.5 or -1. Renumber them 1, 2, 3 in the same order as you load.</li>
+    </ul>
+
+    <h2>Production set-up comes first</h2>
+    <p>Before a single route loads, D365 needs the structure it runs on:</p>
+    <ol>
+      <li><b>Sites, warehouses and production units.</b></li>
+      <li><b>Working time templates and calendars</b>, then their lines, so resources know when they're available.</li>
+      <li><b>Resources</b> (<b>Operations resource</b>): machines, people, tools, locations, facilities and vendors. A human resource points to a worker and a vendor resource to a vendor, so those must exist.</li>
+      <li><b>Resource groups</b> with their site, production unit and input and output warehouses, then <b>resource group membership</b>, <b>calendars</b> and <b>capabilities</b>.</li>
+      <li><b>Route cost categories</b> with their prices, and <b>route groups</b>.</li>
+      <li><b>Operations</b>: the list of operation IDs that route operations refer to.</li>
+    </ol>
+
+    <h2>Load BOMs</h2>
+    <ol>
+      <li><b>Bill of materials headers.</b></li>
+      <li><b>Bill of materials versions V4</b>: links each BOM to the item it makes, with site, quantity and dates. AX's empty date (1900-01-01) should go in blank.</li>
+      <li><b>Bill of materials lines V3</b>: every component must be a released product in D365 first, including phantom and sub-assemblies.</li>
+    </ol>
+
+    <h2>Load routes</h2>
+    <ol>
+      <li><b>Route headers.</b></li>
+      <li><b>Route operations V2</b>: operation number, priority (primary or secondary) and the link to the next operation.</li>
+      <li><b>Route operation properties</b> (times, quantities, cost categories) and <b>resource requirements</b> (which resource or capability does the work).</li>
+      <li><b>Route versions V2</b>: links each route to the item, with its site and product dimensions. Load these last, once everything they point to exists.</li>
+    </ol>
+    <p>If D365 rejects a route operation, the cause is almost always something further up the list: an operation ID, resource group or cost category that isn't there yet. See <a href="d365-data-import-errors.html">D365 data import errors explained</a> for how to read those messages.</p>
+
+    <h2>Prove D365 builds and costs the same</h2>
+    <p>A load that imports without errors still isn't proven. In a sandbox:</p>
+    <ol>
+      <li><b>Run BOM calculation</b> for a set of finished goods and compare the calculated cost with the AX cost. A big difference usually means a missing cost category price, a wrong unit conversion, or a component with no cost.</li>
+      <li><b>Create, estimate and schedule a production order</b> for each product family. Check the picking list and the route card against what the shop floor expects.</li>
+      <li><b>Run master planning</b> and see that it explodes BOMs and schedules routes without warnings you can't explain.</li>
+      <li><b>Ask a planner and a cost accountant</b> to sign off a sample. They'll spot what a row count won't.</li>
+    </ol>
+    <p>BOMs and routes come after products and before open production orders. For the full sequence, see the <a href="d365-data-entity-import-order.html">D365 data entity import order</a>, <a href="ax-2012-products-to-d365.html">products from AX 2012 to D365</a>, and <a href="ax-2012-open-orders-to-d365.html">open orders at cut-over</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">BOMs, routes and resources, in the right order</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> reads BOMs, routes, resources, calendars, operations and cost categories straight from AX 2012 R3 with ready-made queries, in import order. It renumbers lines, blanks AX's empty dates, leaves out routes no item uses, checks every file against its D365 entity, and stages it in a Data management import project for your team to import. <a href="../index.html#contact">Book a demo</a> or <a href="../index.html#contact">ask for a free 10-day evaluation license</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li><li><a href="../partners.html">For partners</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-open-ar-ap-to-d365.html">Open AR and AP at cut-over</a></li><li><a href="ax-2012-security-roles-to-d365.html">Security roles: AX 2012 to D365</a></li><li><a href="ax-2012-open-orders-to-d365.html">Open orders at cut-over</a></li><li><a href="ax-2012-on-hand-inventory-wms-to-d365.html">On-hand and WMS: AX 2012 to D365</a></li><li><a href="ax-2012-boms-routes-to-d365.html">BOMs and routes: AX 2012 to D365</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating AX 2012 On-Hand Inventory to D365 Warehouse Management | Delandtech</title>
+<meta name="description" content="How to load on-hand inventory, warehouse locations and license plates from Dynamics AX 2012 R3 into Dynamics 365 Finance &amp; Operations warehouse management: location profiles, license plate rules, load order and tying value to the ledger.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating on-hand inventory and license plates from AX 2012 to D365">
+<meta property="og:description" content="Location profiles, the four license plate rules that cause most rejected lines, the order to load warehouses, locations, plates, batches and on-hand, and how to tie the value to the ledger.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-on-hand-inventory-wms-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-on-hand-inventory-wms-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating on-hand inventory from AX 2012 to D365 warehouse management",
+  "description": "Location profiles, the four license plate rules that cause most rejected lines, the order to load warehouses, locations, plates, batches and on-hand, and how to tie the value to the ledger.",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-on-hand-inventory-wms-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating on-hand inventory from AX 2012 to D365 warehouse management" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 21, 2026</p>
+    <h1>Migrating on-hand inventory from AX 2012 to D365 warehouse management</h1>
+    <p class="lead">On-hand inventory is the last big load before go-live, and in Dynamics 365 Finance &amp; Operations it's stricter than it was in AX 2012. If your D365 warehouses use warehouse management (Advanced WMS), every location needs a profile, every license-plate location needs a plate on every line, and a plate can sit in only one place. Here is how to get on-hand, locations and license plates from AX into D365 without a weekend of rejected journal lines.</p>
+
+    <h2>Pick one cut-off and freeze it</h2>
+    <ul>
+      <li><b>Read on-hand at cut-over,</b> after the last AX receipts, shipments and counts are posted. On-hand is the one load you can't prepare a week early.</li>
+      <li><b>Use the same cut-off date as open AR and AP,</b> so inventory, the ledger and the open items all tie out on the same day.</li>
+      <li><b>Fix negative on-hand in AX first.</b> D365 can't take a negative opening balance, and negative stock in AX usually means a missing receipt or a wrong count.</li>
+      <li><b>Count the important warehouses</b> shortly before cut-over if you can. Loading a wrong AX quantity into D365 just moves the problem.</li>
+    </ul>
+
+    <h2>Set up the D365 warehouse side first</h2>
+    <p>In AX 2012 R3, many warehouses used the older WMS I or WMS II with pallets, or no location control at all. D365 warehouse management works differently, so design it before you load anything:</p>
+    <ul>
+      <li><b>Location profiles</b> decide how a location behaves, above all whether it's <b>license plate tracked</b>. Every location needs one.</li>
+      <li><b>Location formats and types</b> must exist before a profile can use them, and D365 location IDs are short: plan for a 10-character limit.</li>
+      <li><b>Zones, container types and inventory statuses</b> come next. Stock without a status usually goes in as Available.</li>
+      <li><b>Transit warehouses</b> can't hold locations or license plates in D365. Move their stock into a regular warehouse on the same site, for example a location named after the transit warehouse.</li>
+    </ul>
+
+    <h2>License plates: where most journal lines fail</h2>
+    <p>In D365, a license plate is an identifier on the stock in a plate-tracked location. Four rules cause most of the errors:</p>
+    <ol>
+      <li><b>A plate-tracked location wants a plate on every line.</b> Stock without one is refused.</li>
+      <li><b>A location that isn't plate-tracked refuses a plate.</b> If AX had pallet IDs in a bulk area, either make that location plate-tracked or drop the plates.</li>
+      <li><b>One plate, one location.</b> AX sometimes has the same pallet ID in two places. Move the lines together or give one of them a new plate.</li>
+      <li><b>A batch number isn't a plate.</b> Some AX setups used the batch number as the pallet ID. Leave those out as plates and load them as batches.</li>
+    </ol>
+    <p>The practical fix is to check every on-hand line against its location's profile before export, and decide per location whether to change the profile or move the odd lines out.</p>
+
+    <h2>Load in this order</h2>
+    <ol>
+      <li><b>Warehouses</b> and <b>warehouse aisles</b>, with sites already in place.</li>
+      <li><b>Location profiles</b>, then <b>warehouse locations</b> with their profiles.</li>
+      <li><b>License plates</b> (after container types).</li>
+      <li><b>Batches</b> and serial numbers for the items that track them, so on-hand lines can refer to them. Batches with their dates usually come with the product data; add any that only exist on stock.</li>
+      <li><b>On-hand</b> through an inventory journal, for example <b>Inventory movement journal headers and lines V4</b>, dated on the cut-over date. One journal per site keeps it manageable.</li>
+    </ol>
+    <p>Load it all into a sandbox first and post the journals there. Posting is where the last errors show up.</p>
+
+    <h2>Make the value tie to the ledger</h2>
+    <p>Quantity is only half of it. Posting an opening inventory journal also creates inventory value in D365, so agree with finance how the opening balance is booked: the offset account for the journal, and the cost on each line. If you bring the AX inventory balance across through the general ledger as well, make sure it isn't counted twice. Then compare, at cut-over:</p>
+    <ol>
+      <li>Quantity per item per warehouse, AX against D365.</li>
+      <li>Number of locations and license plates.</li>
+      <li>Inventory value per site against the AX inventory accounts on the trial balance.</li>
+    </ol>
+    <p>On-hand comes late, after products, warehouses and open orders' set-up. See the <a href="d365-data-entity-import-order.html">D365 data entity import order</a> and the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a> for the full plan, and <a href="ax-2012-open-ar-ap-to-d365.html">open AR and AP at cut-over</a> for the finance side of the same weekend.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">On-hand and license plates, planned for every site</h3>
+      <p>The <a href="../index.html#wms">Advanced WMS Inventory Loading add-on</a> for the <a href="../index.html">ERP Master Data Migration Assistant</a> pulls AX locations and on-hand for every site, flags each line that doesn't fit its location's profile, finds duplicate plates, and lets you move lines, change plates and set profiles without touching AX. It compares with what's already in D365, then writes the location profiles, locations, license plates, batches and inventory journal, and stages them for import. <a href="../index.html#contact">Book a demo</a> or <a href="../index.html#contact">ask for a free 10-day evaluation license</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li><li><a href="../partners.html">For partners</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-open-ar-ap-to-d365.html">Open AR and AP at cut-over</a></li><li><a href="ax-2012-security-roles-to-d365.html">Security roles: AX 2012 to D365</a></li><li><a href="ax-2012-open-orders-to-d365.html">Open orders at cut-over</a></li><li><a href="ax-2012-on-hand-inventory-wms-to-d365.html">On-hand and WMS: AX 2012 to D365</a></li><li><a href="ax-2012-boms-routes-to-d365.html">BOMs and routes: AX 2012 to D365</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

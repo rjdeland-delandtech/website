@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrating Open Orders from AX 2012 to D365 at Cut-Over | Delandtech</title>
+<meta name="description" content="How to move open sales, purchase and production orders from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations at cut-over: what to close first, how to load only the open quantity, and how to prove the open book matches.">
+<meta name="theme-color" content="#071a33">
+<meta property="og:title" content="Migrating open orders from AX 2012 to D365">
+<meta property="og:description" content="What to close in AX first, how to load only the open quantity with the AX order numbers, how to carry production orders already under way, and how to prove the open book matches.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://delandtech.com/articles/ax-2012-open-orders-to-d365.html">
+<meta property="og:site_name" content="Delandtech">
+<meta property="og:image" content="https://delandtech.com/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Delandtech ERP Master Data Migration Assistant: AX 2012 R3 to Dynamics 365 Finance &amp; Operations">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://delandtech.com/articles/ax-2012-open-orders-to-d365.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Migrating open sales, purchase and production orders from AX 2012 to D365",
+  "description": "What to close in AX first, how to load only the open quantity with the AX order numbers, how to carry production orders already under way, and how to prove the open book matches.",
+  "datePublished": "2026-12-21",
+  "dateModified": "2026-12-21",
+  "author": { "@type": "Organization", "name": "Delandtech LLC", "url": "https://delandtech.com/" },
+  "publisher": { "@type": "Organization", "name": "Delandtech LLC", "logo": { "@type": "ImageObject", "url": "https://delandtech.com/img/delandtech-logo-email.png" } },
+  "image": "https://delandtech.com/img/og-image.png",
+  "mainEntityOfPage": "https://delandtech.com/articles/ax-2012-open-orders-to-d365.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://delandtech.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://delandtech.com/articles/" },
+    { "@type": "ListItem", "position": 3, "name": "Migrating open sales, purchase and production orders from AX 2012 to D365" }
+  ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="Delandtech articles" href="https://delandtech.com/feed.xml">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html" aria-label="Delandtech home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Deland<b>tech</b></span>
+    </a>
+    <a class="btn btn-ghost" href="../index.html">Back to home</a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <p style="color:var(--muted);margin:0 0 8px"><a href="index.html">Articles</a> · December 21, 2026</p>
+    <h1>Migrating open sales, purchase and production orders from AX 2012 to D365</h1>
+    <p class="lead">At cut-over, the sales, purchase and production orders still open in AX 2012 have to carry on in Dynamics 365 Finance &amp; Operations: customers expect their deliveries, vendors are still shipping, and the shop floor is mid-job. The open orders are a small share of the data, but they're the part customers notice first if something goes wrong. Here is how to decide what moves, load it in the right order, and prove nothing was lost.</p>
+
+    <h2>Close what you can in AX first</h2>
+    <p>Every order you finish in AX before cut-over is one less to migrate. In the weeks before go-live:</p>
+    <ul>
+      <li><b>Invoice what has shipped,</b> and post vendor invoices for what has been received, so those orders are done.</li>
+      <li><b>Cancel what nobody will ship:</b> old backorders, quotes left as orders, purchase lines the vendor will never fill.</li>
+      <li><b>Finish production orders that are almost done,</b> and avoid starting new ones in the last days unless they'll be finished before cut-over.</li>
+    </ul>
+    <p>What's left is the true open book: orders with quantity still to deliver, to receive or to report as finished.</p>
+
+    <h2>Move the open quantity, not the history</h2>
+    <ul>
+      <li><b>Only open lines.</b> Bring order lines that still have quantity to deliver or receive. Delivered, invoiced and canceled lines stay in AX, which you keep read-only for history.</li>
+      <li><b>Only the remainder.</b> A line for 100 with 60 already delivered comes into D365 as an order for 40. Otherwise D365 will try to ship or receive the whole 100 again.</li>
+      <li><b>Keep the AX order numbers.</b> Customers, vendors and the warehouse quote them. Set the D365 sales and purchase order number sequences to allow manual numbers while you load, then set the next number above the highest AX number so new orders never clash.</li>
+      <li><b>Keep the agreed prices.</b> Send each line's price and discount from AX, so D365 doesn't re-price an order from trade agreements that have changed since. Compare order totals afterwards.</li>
+      <li><b>Leave financial dimensions to D365</b> where they default from the customer or vendor, and check a few orders. Load them explicitly only where AX orders carry dimensions that differ from the account's.</li>
+    </ul>
+
+    <h2>Sales orders</h2>
+    <p>Load the headers (<b>Sales order headers V4</b>), then the lines (<b>Sales order lines V3</b>), then any header charges (<b>Sales order charges V2</b>). Customers, released products, sites, warehouses, delivery terms and modes, and the workers named as order taker must exist first. Two things catch teams out:</p>
+    <ul>
+      <li><b>Charges added twice.</b> If D365 auto charges apply to the customer, D365 may add a freight or handling charge as the order is created, on top of the charge you load from AX. Check a sample of orders and decide which source wins.</li>
+      <li><b>Reservations and marking</b> don't come across. Re-reserve stock in D365 for orders that ship first, once on-hand is loaded.</li>
+    </ul>
+
+    <h2>Purchase orders</h2>
+    <p>Load <b>Purchase order headers V2</b>, then <b>Purchase order lines V2</b>, with the remaining quantity to receive on each line. Lines in AX without an item number (services, supplies) go in as procurement category lines, so the categories must exist in D365. Confirm the vendor's delivery dates are still right; in many AX systems they were never updated after the vendor confirmed.</p>
+    <p>If you use purchase order change management or workflow in D365, decide whether migrated orders should come in already approved. Otherwise every open order lands in someone's approval queue on day one.</p>
+
+    <h2>Production orders</h2>
+    <p>Production orders are the hardest of the three, because some are already under way:</p>
+    <ul>
+      <li><b>Bring the order's own BOM and route.</b> Planners change orders after creating them: a substituted component, an extra operation, a different machine. Load each order's BOM lines (<b>Production bill of materials lines</b>) and route operations (<b>Production route operations</b>) from the AX order itself, and tell D365 not to rebuild them from the master BOM and route.</li>
+      <li><b>Quantity still to finish.</b> The order quantity is what's left to report as finished. Component quantities are per series, so D365 multiplies them by that remaining quantity.</li>
+      <li><b>Every order starts again as Created.</b> In D365, estimate, schedule and release them. That's a good check that the BOMs, routes and resources you migrated actually work.</li>
+      <li><b>Agree how to handle started orders with finance.</b> Material already picked in AX is no longer on-hand, and its value sits in work in progress. Finish as many started orders in AX as you can; for the rest, agree how the WIP value is carried into D365 so inventory and the ledger tie out.</li>
+    </ul>
+    <p>Load production orders after released products, BOMs, routes and resources, and after on-hand inventory if you want to reserve material straight away.</p>
+
+    <h2>Prove the open book matches</h2>
+    <p>Before you call it done, compare AX and D365 on the same cut-off:</p>
+    <ol>
+      <li>Number of open orders by type, and order lines per order.</li>
+      <li>Open quantity per item: to deliver, to receive, and to finish.</li>
+      <li>Total open value of sales and purchase orders, per customer and per vendor for the largest accounts.</li>
+      <li>Spot-check a few orders end to end with the people who own them: a buyer, a customer service rep, a planner.</li>
+    </ol>
+    <p>Open orders depend on almost everything else, so they come near the end. For where they fit, see the <a href="d365-data-entity-import-order.html">D365 data entity import order</a> and the <a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 data migration checklist</a>.</p>
+
+    <div class="card" style="margin-top:40px">
+      <h3 style="margin-top:0">Open orders, ready to load</h3>
+      <p>The <a href="../index.html">ERP Master Data Migration Assistant</a> reads open sales, purchase and production orders straight from AX 2012 R3 with ready-made queries: open lines only, the remaining quantity, AX order numbers kept, header charges, and each production order's own BOM lines and route operations. It checks every file against the D365 entity, stages it in a Data management import project, and your team presses Import. <a href="../index.html#contact">Book a demo</a> to see it on your own AX data, or <a href="../index.html#contact">ask for a free 10-day evaluation license</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="../index.html" aria-label="Delandtech home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b3a6e"/><path d="M8 9h7a7 7 0 0 1 0 14H8V9Zm4 4v6h3a3 3 0 0 0 0-6h-3Z" fill="#fff"/><path d="M20 20.5 25 16l-5-4.5" fill="none" stroke="#38c2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Deland<b>tech</b></span>
+        </a>
+        <p style="margin-top:14px;max-width:34ch">Tools for moving AX 2012 data into Dynamics 365, safely.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="../index.html#how">How it works</a></li><li><a href="../index.html#pricing">Pricing</a></li><li><a href="../index.html#contact">Book a demo</a></li><li><a href="../partners.html">For partners</a></li></ul></div>
+      <div><h4>Learn</h4><ul><li><a href="d365-data-import-errors.html">D365 data import errors explained</a></li><li><a href="ax-2012-customers-vendors-to-d365.html">Customers and vendors: AX 2012 to D365</a></li><li><a href="ax-2012-products-to-d365.html">Products: AX 2012 to D365</a></li><li><a href="d365-data-entity-import-order.html">D365 data entity import order explained</a></li><li><a href="ax-2012-end-of-support-what-to-do-now.html">AX 2012 end of support: what to do now</a></li><li><a href="ax-2012-to-d365-data-migration-checklist.html">AX 2012 to D365 migration checklist</a></li><li><a href="ax-2012-open-ar-ap-to-d365.html">Open AR and AP at cut-over</a></li><li><a href="ax-2012-security-roles-to-d365.html">Security roles: AX 2012 to D365</a></li><li><a href="ax-2012-open-orders-to-d365.html">Open orders at cut-over</a></li><li><a href="ax-2012-on-hand-inventory-wms-to-d365.html">On-hand and WMS: AX 2012 to D365</a></li><li><a href="ax-2012-boms-routes-to-d365.html">BOMs and routes: AX 2012 to D365</a></li><li><a href="index.html"><b>All articles</b></a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="mailto:sales@delandtech.com" data-email>Contact</a></li><li><a href="https://www.linkedin.com/company/delandtech" rel="noopener">LinkedIn</a></li><li><a href="https://www.youtube.com/@DelandtechLLC" rel="noopener">YouTube</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Delandtech LLC. All rights reserved.</span>
+      <span>Microsoft, Dynamics 365 and Dynamics AX are trademarks of the Microsoft group of companies. Delandtech isn't affiliated with or endorsed by Microsoft.</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js?v=6" defer></script>
+</body>
+</html>

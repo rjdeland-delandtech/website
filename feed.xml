@@ -6,7 +6,28 @@
   <atom:link href="https://delandtech.com/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Practical articles on moving master data from Dynamics AX 2012 R3 to Dynamics 365 Finance &amp; Operations.</description>
   <language>en-us</language>
-  <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Migrating open sales, purchase and production orders from AX 2012 to D365</title>
+    <link>https://delandtech.com/articles/ax-2012-open-orders-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-open-orders-to-d365.html</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    <description>What to close in AX first, how to load only the open quantity with the AX order numbers, how to carry production orders already under way, and how to prove the open book matches.</description>
+  </item>
+  <item>
+    <title>Migrating on-hand inventory from AX 2012 to D365 warehouse management</title>
+    <link>https://delandtech.com/articles/ax-2012-on-hand-inventory-wms-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-on-hand-inventory-wms-to-d365.html</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    <description>Location profiles, the four license plate rules that cause most rejected lines, the order to load warehouses, locations, plates, batches and on-hand, and how to tie the value to the ledger.</description>
+  </item>
+  <item>
+    <title>Migrating bills of materials and routes from AX 2012 to D365</title>
+    <link>https://delandtech.com/articles/ax-2012-boms-routes-to-d365.html</link>
+    <guid isPermaLink="true">https://delandtech.com/articles/ax-2012-boms-routes-to-d365.html</guid>
+    <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+    <description>What to clean up, the production set-up D365 needs first, the order to load BOMs and routes, and how to prove D365 builds and costs your products the way AX did.</description>
+  </item>
   <item>
     <title>Migrating AX 2012 security roles to D365: start from what people actually do</title>
     <link>https://delandtech.com/articles/ax-2012-security-roles-to-d365.html</link>
